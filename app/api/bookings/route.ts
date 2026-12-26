@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { bookings, services } from '@/lib/database/schema';
 import { desc, eq, and, gte, lte } from 'drizzle-orm';
@@ -7,6 +8,7 @@ import type { SQL } from 'drizzle-orm';
 
 // GET - Fetch all bookings
 export async function GET(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');

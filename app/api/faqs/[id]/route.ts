@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { faqs } from '@/lib/database/schema';
 import { eq } from 'drizzle-orm';
@@ -8,6 +9,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const faq = await db.select()
       .from(faqs)
@@ -39,6 +41,7 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const body = await request.json();
     const {
@@ -86,6 +89,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const deletedFaq = await db.delete(faqs)
       .where(eq(faqs.id, params.id))

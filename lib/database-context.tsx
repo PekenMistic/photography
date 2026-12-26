@@ -211,16 +211,27 @@ const apiCall = async (url: string, options?: RequestInit) => {
     ...options,
   })
   
+  if (response.status === 401) {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.pathname.startsWith('/admin') &&
+      !window.location.pathname.startsWith('/admin/login')
+    ) {
+      window.location.replace('/admin/login')
+    }
+    throw new Error('Unauthorized')
+  }
+
   if (!response.ok) {
     throw new Error(`API call failed: ${response.statusText}`)
   }
-  
+
   return response.json()
 }
 
 export function DatabaseProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const isAdminRoute = pathname?.startsWith('/admin') ?? false
+  const isAdminRoute = (pathname?.startsWith('/admin') ?? false) && pathname !== '/admin/login'
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [messages, setMessages] = useState<Message[]>([])

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { blogPosts } from '@/lib/database/schema';
 import { eq, desc, and } from 'drizzle-orm';
 
 // GET - Fetch all blog posts
 export async function GET(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const { searchParams } = new URL(request.url);
     const published = searchParams.get('published');
@@ -75,6 +77,7 @@ export async function GET(request: NextRequest) {
 
 // POST - Create new blog post
 export async function POST(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const body = await request.json();
     const {

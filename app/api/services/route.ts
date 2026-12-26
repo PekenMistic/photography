@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { services } from '@/lib/database/schema';
 import { desc, eq, and, SQL } from 'drizzle-orm';
 
 // GET - Fetch all services
 export async function GET(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const { searchParams } = new URL(request.url);
     const active = searchParams.get('active');
@@ -65,6 +67,7 @@ export async function GET(request: NextRequest) {
 
 // POST - Create new service
 export async function POST(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const body = await request.json();
     const {

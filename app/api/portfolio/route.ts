@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { portfolioItems } from '@/lib/database/schema';
 import { desc, eq, and, ilike, SQL } from 'drizzle-orm';
 
 // GET - Fetch all portfolio items
 export async function GET(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
@@ -65,6 +67,7 @@ export async function GET(request: NextRequest) {
 
 // POST - Create new portfolio item
 export async function POST(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const body = await request.json();
     const { title, description, category, imageUrl, featured, tags } = body;
