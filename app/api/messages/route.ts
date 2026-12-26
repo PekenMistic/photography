@@ -9,6 +9,7 @@ import {
   checkPublicFormSpam,
   tooManySubmissions,
 } from '@/lib/spam-protection';
+import { verifyTurnstile } from '@/lib/turnstile';
 
 const badRequest = (error: string) =>
   NextResponse.json({ success: false, error }, { status: 400 });
@@ -97,6 +98,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, data: null }, { status: 201 });
     }
     if (spam.outcome === 'blocked') return spam.response;
+
+    const turnstileError = await verifyTurnstile(request, body);
+    if (turnstileError) return turnstileError;
   }
 
   const name = asString(body.name);

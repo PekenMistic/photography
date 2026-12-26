@@ -10,6 +10,7 @@ import {
   checkPublicFormSpam,
   tooManySubmissions,
 } from '@/lib/spam-protection';
+import { verifyTurnstile } from '@/lib/turnstile';
 
 
 // GET - Fetch all bookings
@@ -120,6 +121,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, data: null }, { status: 201 });
     }
     if (spam.outcome === 'blocked') return spam.response;
+
+    const turnstileError = await verifyTurnstile(request, body);
+    if (turnstileError) return turnstileError;
   }
 
   const clientName = asString(body.clientName);

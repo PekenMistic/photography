@@ -136,6 +136,7 @@ export interface Stats {
 export interface AntiSpamFields {
   website?: string
   formElapsedMs?: number
+  turnstileToken?: string
 }
 
 export class ApiError extends Error {

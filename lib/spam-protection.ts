@@ -49,7 +49,7 @@ function consumeRateLimit(key: string, limit: number) {
   return { allowed: true, retryAfterSeconds: 0 }
 }
 
-function getClientIp(request: Request) {
+export function getClientIp(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")
   const first = forwarded?.split(",")[0]?.trim()
   if (first) return first

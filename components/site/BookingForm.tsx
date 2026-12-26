@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ApiError, useDatabase } from "@/lib/database-context"
+import TurnstileField from "@/components/site/TurnstileField"
 import { serviceCategories } from "@/lib/site"
 import type { ServiceData } from "@/lib/content"
 
@@ -35,6 +36,8 @@ const emptyForm = {
 const fieldClass =
   "h-11 rounded-sm border-input bg-card text-sm text-foreground placeholder:text-muted-foreground"
 
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+
 export default function BookingForm({ services }: { services: ServiceData[] }) {
   const { addBooking } = useDatabase()
   const [form, setForm] = useState(emptyForm)
@@ -42,6 +45,8 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
   const [errorMessage, setErrorMessage] = useState("")
   const [minDate, setMinDate] = useState("")
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [turnstileKey, setTurnstileKey] = useState(0)
   const openedAtRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -87,6 +92,12 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
       return
     }
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setStatus("error")
+      setErrorMessage("Selesaikan verifikasi keamanan terlebih dahulu.")
+      return
+    }
+
     const matchedService = activeServices.find((service) => service.id === form.eventType)
 
     setSubmitting(true)
@@ -105,6 +116,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
         status: "pending",
         website: form.website,
         formElapsedMs: Date.now() - (openedAtRef.current ?? Date.now()),
+        turnstileToken: turnstileToken ?? undefined,
       })
       setForm(emptyForm)
       setStatus("success")
@@ -118,6 +130,8 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
       )
     } finally {
       setSubmitting(false)
+      setTurnstileToken(null)
+      setTurnstileKey((key) => key + 1)
     }
   }
 
@@ -290,10 +304,12 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
         </div>
       </div>
 
+      <TurnstileField key={turnstileKey} onToken={setTurnstileToken} />
+
       <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
           className="inline-flex items-center justify-center rounded-sm bg-foreground px-5 py-3 text-sm font-medium text-background transition-colors hover:bg-foreground/85 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? "Mengirim..." : "Kirim permintaan booking"}
