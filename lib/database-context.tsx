@@ -132,6 +132,21 @@ export interface Stats {
   monthlyRevenue: { month: string; revenue: number }[]
 }
 
+// Extra fields sent by public forms for server-side spam checks
+export interface AntiSpamFields {
+  website?: string
+  formElapsedMs?: number
+}
+
+export class ApiError extends Error {
+  status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
 // Context interface
 interface DatabaseContextType {
   // Portfolio
@@ -142,13 +157,13 @@ interface DatabaseContextType {
   
   // Bookings
   bookings: Booking[]
-  addBooking: (booking: Omit<Booking, 'id' | 'createdAt'>) => Promise<void>
+  addBooking: (booking: Omit<Booking, 'id' | 'createdAt'> & AntiSpamFields) => Promise<void>
   updateBooking: (id: string, updates: Partial<Booking>) => Promise<void>
   deleteBooking: (id: string) => Promise<void>
   
   // Messages
   messages: Message[]
-  addMessage: (message: Omit<Message, 'id' | 'createdAt'>) => Promise<void>
+  addMessage: (message: Omit<Message, 'id' | 'createdAt'> & AntiSpamFields) => Promise<void>
   updateMessage: (id: string, updates: Partial<Message>) => Promise<void>
   deleteMessage: (id: string) => Promise<void>
   
@@ -223,7 +238,16 @@ const apiCall = async (url: string, options?: RequestInit) => {
   }
 
   if (!response.ok) {
-    throw new Error(`API call failed: ${response.statusText}`)
+    let message = `API call failed: ${response.statusText}`
+    try {
+      const payload = await response.json()
+      if (payload && typeof payload.error === 'string' && payload.error.trim()) {
+        message = payload.error
+      }
+    } catch {
+      // Non-JSON error body; keep the default status message.
+    }
+    throw new ApiError(message, response.status)
   }
 
   return response.json()
@@ -302,13 +326,13 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const addBooking = async (booking: Omit<Booking, 'id' | 'createdAt'>) => {
+  const addBooking = async (booking: Omit<Booking, 'id' | 'createdAt'> & AntiSpamFields) => {
     try {
       const response = await apiCall('/api/bookings', {
         method: 'POST',
         body: JSON.stringify(booking),
       })
-      setBookings(prev => [response.data, ...prev])
+      if (response.data) setBookings(prev => [response.data, ...prev])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add booking')
       throw err
@@ -350,13 +374,13 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const addMessage = async (message: Omit<Message, 'id' | 'createdAt'>) => {
+  const addMessage = async (message: Omit<Message, 'id' | 'createdAt'> & AntiSpamFields) => {
     try {
       const response = await apiCall('/api/messages', {
         method: 'POST',
         body: JSON.stringify(message),
       })
-      setMessages(prev => [response.data, ...prev])
+      if (response.data) setMessages(prev => [response.data, ...prev])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add message')
       throw err

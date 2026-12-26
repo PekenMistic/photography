@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
 import { AlertCircle, ArrowUpRight, CheckCircle } from "lucide-react"
 import PageHeader from "@/components/site/PageHeader"
@@ -14,11 +14,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useDatabase } from "@/lib/database-context"
+import { ApiError, useDatabase } from "@/lib/database-context"
 import { isValidEmail } from "@/lib/form-validation"
 import { formatDisplayPhone, serviceCategories, site, whatsappLink } from "@/lib/site"
 
-const emptyForm = { name: "", email: "", phone: "", subject: "", message: "" }
+const emptyForm = { name: "", email: "", phone: "", subject: "", message: "", website: "" }
 
 const fieldClass = "h-11 rounded-sm border-input bg-card text-sm text-foreground placeholder:text-muted-foreground"
 
@@ -29,6 +29,7 @@ export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: 
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
   const [errorMessage, setErrorMessage] = useState("")
+  const openedAtRef = useRef(Date.now())
 
   const update = (field: keyof typeof emptyForm, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -59,12 +60,19 @@ export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: 
         message: form.message.trim(),
         priority: "normal",
         status: "unread",
+        website: form.website,
+        formElapsedMs: Date.now() - openedAtRef.current,
       })
       setForm(emptyForm)
       setStatus("success")
-    } catch {
+      openedAtRef.current = Date.now()
+    } catch (err) {
       setStatus("error")
-      setErrorMessage("Pesan gagal dikirim. Silakan coba lagi atau hubungi lewat WhatsApp.")
+      setErrorMessage(
+        err instanceof ApiError && (err.status === 400 || err.status === 429)
+          ? err.message
+          : "Pesan gagal dikirim. Silakan coba lagi atau hubungi lewat WhatsApp.",
+      )
     } finally {
       setSubmitting(false)
     }
@@ -146,6 +154,21 @@ export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: 
             )}
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-5" noValidate>
+              <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+              >
+                <label htmlFor="contact-website">Jangan isi kolom ini</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(event) => update("website", event.target.value)}
+                />
+              </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="contact-name">Nama lengkap *</Label>

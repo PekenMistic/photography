@@ -2,9 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { bookings, services } from '@/lib/database/schema';
-import { desc, eq, and, gte, lte } from 'drizzle-orm';
+import { desc, eq, and, gte, lte, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { isPastIsoDate, isValidEmail, isValidIsoDate, isValidTime, isValidUuid } from '@/lib/form-validation';
+import {
+  EMAIL_THROTTLE,
+  checkPublicFormSpam,
+  tooManySubmissions,
+} from '@/lib/spam-protection';
 
 
 // GET - Fetch all bookings
@@ -108,6 +113,15 @@ export async function POST(request: NextRequest) {
     return badRequest('Format permintaan tidak valid.');
   }
 
+  // Authenticated admins create bookings from the dashboard and skip public anti-spam checks.
+  if (!(await getAdminSession())) {
+    const spam = checkPublicFormSpam(request, body, 'bookings');
+    if (spam.outcome === 'silent-drop') {
+      return NextResponse.json({ success: true, data: null }, { status: 201 });
+    }
+    if (spam.outcome === 'blocked') return spam.response;
+  }
+
   const clientName = asString(body.clientName);
   const email = asString(body.email);
   const phone = asString(body.phone);
@@ -155,6 +169,25 @@ export async function POST(request: NextRequest) {
         .where(eq(services.id, serviceId))
         .limit(1);
       if (!service) return badRequest('Layanan tidak ditemukan.');
+    }
+
+    if (!(await getAdminSession())) {
+      const since = new Date(Date.now() - EMAIL_THROTTLE.windowMs);
+      const [recent] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(bookings)
+        .where(
+          and(
+            sql`lower(${bookings.email}) = ${email.toLowerCase()}`,
+            gte(bookings.createdAt, since),
+          ),
+        );
+      if ((recent?.count ?? 0) >= EMAIL_THROTTLE.maxPerWindow) {
+        return tooManySubmissions(
+          'Anda sudah mengirim beberapa permintaan booking. Silakan tunggu beberapa menit sebelum mengirim lagi.',
+          Math.ceil(EMAIL_THROTTLE.windowMs / 1000),
+        );
+      }
     }
 
     const newBooking = await db.insert(bookings).values({

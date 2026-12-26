@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AlertCircle, CheckCircle } from "lucide-react"
 import { getTodayLocalIsoDate, isValidEmail } from "@/lib/form-validation"
 import { Input } from "@/components/ui/input"
@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useDatabase } from "@/lib/database-context"
+import { ApiError, useDatabase } from "@/lib/database-context"
 import { serviceCategories } from "@/lib/site"
 import type { ServiceData } from "@/lib/content"
 
@@ -29,6 +29,7 @@ const emptyForm = {
   location: "",
   guests: "",
   notes: "",
+  website: "",
 }
 
 const fieldClass =
@@ -41,9 +42,11 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
   const [errorMessage, setErrorMessage] = useState("")
   const [minDate, setMinDate] = useState("")
+  const openedAtRef = useRef<number | null>(null)
 
   useEffect(() => {
     setMinDate(getTodayLocalIsoDate())
+    openedAtRef.current = Date.now()
   }, [])
 
   const activeServices = services.filter((service) => service.active)
@@ -100,13 +103,18 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
         notes: form.notes.trim() || undefined,
         serviceId: matchedService?.id,
         status: "pending",
+        website: form.website,
+        formElapsedMs: Date.now() - (openedAtRef.current ?? Date.now()),
       })
       setForm(emptyForm)
       setStatus("success")
-    } catch {
+      openedAtRef.current = Date.now()
+    } catch (err) {
       setStatus("error")
       setErrorMessage(
-        "Permintaan booking gagal dikirim. Silakan coba lagi atau hubungi kami lewat WhatsApp.",
+        err instanceof ApiError && (err.status === 400 || err.status === 429)
+          ? err.message
+          : "Permintaan booking gagal dikirim. Silakan coba lagi atau hubungi kami lewat WhatsApp.",
       )
     } finally {
       setSubmitting(false)
@@ -115,6 +123,21 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8" noValidate>
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+      >
+        <label htmlFor="booking-website">Jangan isi kolom ini</label>
+        <input
+          id="booking-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={form.website}
+          onChange={(event) => update("website", event.target.value)}
+        />
+      </div>
       {status === "success" && (
         <div
           role="status"
