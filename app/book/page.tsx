@@ -1,7 +1,62 @@
-import LuxuryBookingForm from '@/components/luxury/LuxuryBookingForm';
+import Link from "next/link"
+import PageHeader from "@/components/site/PageHeader"
+import BookingForm from "@/components/site/BookingForm"
+import { processSteps, site } from "@/lib/site"
+import { generateMetadata } from "@/lib/seo-config"
+
+export const metadata = generateMetadata({
+  title: "Booking",
+  description:
+    "Ajukan jadwal sesi fotografi bersama Madiun Photography. Isi detail acara dan kami akan menghubungi Anda untuk konfirmasi.",
+  url: "/book",
+})
 
 export default function BookPage() {
   return (
-    <LuxuryBookingForm />
+    <div>
+      <PageHeader
+        eyebrow="Booking"
+        title="Ajukan jadwal sesi Anda."
+        lead="Isi detail di bawah ini. Kami akan membaca kebutuhan Anda lalu menghubungi lewat WhatsApp atau email untuk konfirmasi jadwal dan penawaran."
+      />
+
+      <section className="border-b border-border py-14 lg:py-20">
+        <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-7">
+            <BookingForm />
+          </div>
+
+          <aside className="lg:col-span-4 lg:col-start-9">
+            <p className="eyebrow text-accent">Setelah dikirim</p>
+            <ol className="mt-5">
+              {processSteps.map((step) => (
+                <li key={step.number} className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-border py-5">
+                  <span className="font-serif text-xl leading-none text-accent" aria-hidden="true">
+                    {step.number}
+                  </span>
+                  <div>
+                    <h2 className="font-serif text-xl tracking-tight text-foreground">{step.title}</h2>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                      {step.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+              Ingin bertanya lebih dulu? Lihat{" "}
+              <Link href="/pricing" className="text-foreground underline underline-offset-4 hover:text-accent">
+                kisaran harga
+              </Link>{" "}
+              atau{" "}
+              <a href={`mailto:${site.email}`} className="text-foreground underline underline-offset-4 hover:text-accent">
+                kirim email
+              </a>
+              .
+            </p>
+          </aside>
+        </div>
+      </section>
+    </div>
   )
 }

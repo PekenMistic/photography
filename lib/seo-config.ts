@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 
 export const siteConfig = {
   name: "Madiun Photography",
-  description: "Professional photography services in Madiun. Specializing in weddings, portraits, events, and commercial photography. Capturing your precious moments with artistic vision and technical excellence.",
+  description: "Madiun Photography — studio fotografi di Madiun untuk pernikahan, pre-wedding, potret, keluarga, acara, dan korporat.",
   url: "https://madiunphotography.com",
   ogImage: "https://madiunphotography.com/og-image.jpg",
   links: {
@@ -64,7 +64,7 @@ export function generateMetadata({
     },
     openGraph: {
       type: "website",
-      locale: "en_US",
+      locale: "id_ID",
       url: metaUrl,
       title: metaTitle,
       description: metaDescription,

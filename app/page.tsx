@@ -1,39 +1,30 @@
-import LuxuryHero from "@/components/luxury/LuxuryHero"
-import LuxuryServices from "@/components/luxury/LuxuryServices"
-import ModernPortfolio from "@/components/modern/ModernPortfolio"
-import LuxuryTestimonials from "@/components/luxury/LuxuryTestimonials"
-import LuxuryFAQ from "@/components/luxury/LuxuryFAQ"
-import LuxuryCTA from "@/components/luxury/LuxuryCTA"
+import Hero from "@/components/site/Hero"
+import PortfolioPreview from "@/components/site/PortfolioPreview"
+import Approach from "@/components/site/Approach"
+import Specialties from "@/components/site/Specialties"
+import ReviewsSection from "@/components/site/ReviewsSection"
+import JournalPreview from "@/components/site/JournalPreview"
+import FaqSection from "@/components/site/FaqSection"
+import CtaBand from "@/components/site/CtaBand"
 import { generateMetadata } from "@/lib/seo-config"
 
 export const metadata = generateMetadata({
-  title: "Home - Professional Photography Services",
-  description: "Welcome to Madiun Photography. Professional wedding, portrait, and event photography services. Capturing your precious moments with artistic vision and technical excellence.",
+  description:
+    "Madiun Photography — studio fotografi di Madiun untuk pernikahan, pre-wedding, potret, keluarga, acara, dan korporat.",
+  url: "/",
 })
 
 export default function Home() {
-  // FAQs are now managed through the database via LuxuryFAQ component
-  // Updated for Vercel deployment - December 2024
-
   return (
-    <main className="flex flex-col w-full">
-      {/* Luxury Hero Section */}
-      <LuxuryHero />
-
-      {/* Luxury Services Section */}
-      <LuxuryServices />
-
-      {/* Modern Portfolio Section */}
-      <ModernPortfolio />
-
-      {/* Luxury Testimonials Section */}
-      <LuxuryTestimonials />
-
-      {/* Luxury FAQ Section */}
-      <LuxuryFAQ />
-
-      {/* Luxury CTA Section */}
-      <LuxuryCTA />
-    </main>
+    <>
+      <Hero />
+      <PortfolioPreview />
+      <Approach />
+      <Specialties />
+      <ReviewsSection />
+      <JournalPreview />
+      <FaqSection />
+      <CtaBand />
+    </>
   )
 }

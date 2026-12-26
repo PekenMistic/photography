@@ -1,0 +1,142 @@
+export const site = {
+  name: "Madiun Photography",
+  shortName: "Madiun Photography",
+  tagline: "Studio fotografi di Madiun",
+  description:
+    "Studio fotografi di Madiun untuk pernikahan, pre-wedding, potret, keluarga, acara, dan korporat.",
+  location: "Kota Madiun, Jawa Timur",
+  email: "hello@madiunphotography.com",
+  // Dipakai bila pengaturan nomor WhatsApp belum tersimpan di database.
+  whatsappFallback: "6285732474034",
+} as const
+
+export const navigation = [
+  { href: "/", label: "Beranda" },
+  { href: "/about", label: "Tentang" },
+  { href: "/services", label: "Layanan" },
+  { href: "/portfolio", label: "Portofolio" },
+  { href: "/pricing", label: "Harga" },
+  { href: "/blog", label: "Jurnal" },
+  { href: "/contact", label: "Kontak" },
+] as const
+
+/** Kategori yang dipakai sebagai filter portofolio dan pilihan jenis sesi. */
+export const serviceCategories = [
+  {
+    name: "Wedding",
+    description:
+      "Dokumentasi akad, resepsi, dan momen di antara keduanya — dari persiapan hingga tamu terakhir pulang.",
+  },
+  {
+    name: "Pre-Wedding",
+    description:
+      "Sesi potret pasangan sebelum hari pernikahan, di lokasi yang dipilih bersama.",
+  },
+  {
+    name: "Portret",
+    description:
+      "Potret individu, wisuda, dan foto profesional untuk kebutuhan pribadi maupun kerja.",
+  },
+  {
+    name: "Keluarga",
+    description:
+      "Potret keluarga di studio atau di luar ruangan, dengan ritme yang nyaman untuk anak-anak.",
+  },
+  {
+    name: "Acara",
+    description:
+      "Ulang tahun, pertemuan keluarga besar, dan perayaan lain yang layak diingat.",
+  },
+  {
+    name: "Korporat",
+    description:
+      "Foto tim, produk, dan liputan acara perusahaan untuk kebutuhan komunikasi Anda.",
+  },
+] as const
+
+export const processSteps = [
+  {
+    number: "01",
+    title: "Percakapan awal",
+    description:
+      "Kita bicarakan acara, suasana yang Anda bayangkan, dan daftar momen yang tidak boleh terlewat.",
+  },
+  {
+    number: "02",
+    title: "Hari pemotretan",
+    description:
+      "Kami hadir lebih awal, bekerja dengan tenang, dan membiarkan momen berjalan alami tanpa banyak arahan.",
+  },
+  {
+    number: "03",
+    title: "Seleksi dan penyerahan",
+    description:
+      "Setiap bingkai diseleksi dan diwarnai satu per satu, lalu dikirim melalui galeri daring yang bisa dibagikan.",
+  },
+] as const
+
+export const studioValues = [
+  "Setiap klien didampingi langsung oleh fotografer",
+  "Komunikasi jelas sebelum dan sesudah sesi",
+  "Seleksi dan penyuntingan dikerjakan satu per satu",
+  "Galeri daring yang mudah dibagikan ke keluarga",
+] as const
+
+/** Menyamakan nama kategori dari data lama (Inggris/Indonesia) dengan daftar layanan. */
+export function canonicalCategory(value: string | undefined | null) {
+  const key = (value || "").toLowerCase().replace(/[^a-z]/g, "")
+  const aliases: Record<string, string> = {
+    wedding: "Wedding",
+    pernikahan: "Wedding",
+    prewedding: "Pre-Wedding",
+    preweddingphotography: "Pre-Wedding",
+    portrait: "Portret",
+    portret: "Portret",
+    potret: "Portret",
+    family: "Keluarga",
+    keluarga: "Keluarga",
+    event: "Acara",
+    events: "Acara",
+    acara: "Acara",
+    corporate: "Korporat",
+    korporat: "Korporat",
+  }
+  return aliases[key] ?? value ?? ""
+}
+
+export function formatWhatsAppNumber(raw: string | undefined | null) {
+  const digits = (raw || site.whatsappFallback).replace(/\D/g, "")
+  if (digits.startsWith("0")) return `62${digits.slice(1)}`
+  if (digits.startsWith("62")) return digits
+  return `62${digits}`
+}
+
+export function formatDisplayPhone(raw: string | undefined | null) {
+  const digits = formatWhatsAppNumber(raw)
+  const local = digits.slice(2)
+  const groups = [local.slice(0, 3), local.slice(3, 7), local.slice(7)].filter(Boolean)
+  return `+62 ${groups.join("-")}`
+}
+
+export function whatsappLink(raw: string | undefined | null, message?: string) {
+  const number = formatWhatsAppNumber(raw)
+  const query = message ? `?text=${encodeURIComponent(message)}` : ""
+  return `https://wa.me/${number}${query}`
+}
+
+export function formatPrice(value: number | string) {
+  const amount = typeof value === "string" ? Number(value) : value
+  if (!Number.isFinite(amount)) return null
+  return `Rp ${amount.toLocaleString("id-ID")}`
+}
+
+export function formatDate(value: string | Date | undefined | null) {
+  if (!value) return ""
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : ""
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  })
+}

@@ -1,12 +1,25 @@
-import LuxuryBlog from '@/components/luxury/LuxuryBlog';
+import PageHeader from "@/components/site/PageHeader"
+import BlogList from "@/components/site/BlogList"
+import CtaBand from "@/components/site/CtaBand"
 import { generateMetadata } from "@/lib/seo-config"
 
 export const metadata = generateMetadata({
-  title: "Blog Fotografi - Tips, Tren & Inspirasi",
-  description: "Temukan tips fotografi, tren wedding, teknik portrait, dan cerita di balik layar dari Madiun Photography.",
+  title: "Jurnal",
+  description:
+    "Catatan dari studio Madiun Photography: proses, tips, dan cerita di balik sesi pemotretan.",
   url: "/blog",
 })
 
 export default function BlogPage() {
-  return <LuxuryBlog />;
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Jurnal"
+        title="Catatan dari studio"
+        lead="Proses, tips, dan cerita di balik sesi pemotretan — ditulis oleh tim yang memotretnya."
+      />
+      <BlogList />
+      <CtaBand />
+    </div>
+  )
 }

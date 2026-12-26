@@ -1,5 +1,5 @@
-import type { Metadata } from "next"
-import { Inter, Playfair_Display, Montserrat } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Inter, Instrument_Serif } from "next/font/google"
 import Script from "next/script"
 import "./globals.css"
 import { ThemeProvider } from "@/components/ThemeProvider"
@@ -9,29 +9,37 @@ import ConditionalLayout from "@/components/ConditionalLayout"
 import { generateMetadata, structuredData } from "@/lib/seo-config"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" })
-const montserrat = Montserrat({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  variable: "--font-montserrat",
-  display: "swap"
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
 })
 
 export const metadata: Metadata = generateMetadata({
-  title: "Professional Photography Services in Madiun",
-  description: "Capture your precious moments with Madiun Photography. Specializing in weddings, portraits, events, and commercial photography with artistic vision and technical excellence.",
+  title: "Studio Fotografi Profesional di Madiun",
+  description:
+    "Madiun Photography mengabadikan pernikahan, pre-wedding, potret, keluarga, dan acara di Madiun dan sekitarnya dengan pendekatan editorial.",
 })
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F6F5F1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0E0C" },
+  ],
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="id" className="bg-background" suppressHydrationWarning>
       <head>
         <meta name="google-site-verification" content="uXt5flb09gzMYjciDairuMSOyIUzuD3a1xrPV8RZsEI" />
-        <link rel="canonical" href="https://madiunphotography.com" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#f3a73f" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Madiun Photography" />
@@ -40,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </head>
-      <body className={`${inter.variable} ${playfair.variable} ${montserrat.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${instrumentSerif.variable} font-sans antialiased`}>
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-38YVB9VHYH" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">{`
           window.dataLayer = window.dataLayer || [];
@@ -56,13 +64,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           })(window,document,'script','dataLayer','GTM-M75R3SVR');
         `}</Script>
         <noscript>
-          <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M75R3SVR"
-            height="0" width="0" style={{ display: "none", visibility: "hidden" }}></iframe>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-M75R3SVR"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
         </noscript>
-        {/* Google tag (gtag.js) */}
-        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-CWR7G80ZMX"></Script>
+        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-CWR7G80ZMX" />
         <Script id="google-analytics-2">
-        {`
+          {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
