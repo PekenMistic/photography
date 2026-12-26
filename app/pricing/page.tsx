@@ -1,15 +1,20 @@
 import Link from "next/link"
 import { Check } from "lucide-react"
 import PageHeader from "@/components/site/PageHeader"
+import FaqSection from "@/components/site/FaqSection"
 import CtaBand from "@/components/site/CtaBand"
+import JsonLd from "@/components/JsonLd"
 import { generateMetadata } from "@/lib/seo-config"
+import { breadcrumbSchema, webPageSchema } from "@/lib/schema"
+import { getActiveFaqs } from "@/lib/content"
 
-export const metadata = generateMetadata({
-  title: "Harga",
-  description:
-    "Kisaran harga paket fotografi Madiun Photography untuk potret, acara, dan pernikahan. Semua paket dapat disesuaikan.",
-  url: "/pricing",
-})
+export const dynamic = "force-dynamic"
+
+const title = "Harga Paket Fotografi Madiun | Madiun Photography"
+const description =
+  "Kisaran harga paket fotografi Madiun Photography: Basic mulai Rp 800.000, Standard Rp 2.500.000, Premium Rp 5.000.000. Semua paket bisa disesuaikan."
+
+export const metadata = generateMetadata({ title, description, path: "/pricing" })
 
 const pricingPlans = [
   {
@@ -59,12 +64,18 @@ const pricingPlans = [
   },
 ]
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const faqs = await getActiveFaqs()
+
   return (
     <div>
+      <JsonLd data={webPageSchema({ path: "/pricing", name: title, description })} />
+      <JsonLd
+        data={breadcrumbSchema([{ name: "Beranda", path: "/" }, { name: "Harga", path: "/pricing" }])}
+      />
       <PageHeader
         eyebrow="Harga"
-        title="Paket dan kisaran harga"
+        title="Paket dan kisaran harga fotografi di Madiun"
         lead="Harga yang tertulis di bawah adalah titik awal. Setelah kita berbicara soal tanggal dan kebutuhan, kami akan menyusun penawaran yang sesuai."
       />
 
@@ -115,6 +126,7 @@ export default function PricingPage() {
         </div>
       </section>
 
+      <FaqSection faqs={faqs} />
       <CtaBand />
     </div>
   )

@@ -4,22 +4,27 @@ import SmartImage from "@/components/SmartImage"
 import PageHeader from "@/components/site/PageHeader"
 import Specialties from "@/components/site/Specialties"
 import CtaBand from "@/components/site/CtaBand"
+import JsonLd from "@/components/JsonLd"
 import { studioValues } from "@/lib/site"
 import { generateMetadata } from "@/lib/seo-config"
+import { breadcrumbSchema, webPageSchema } from "@/lib/schema"
 
-export const metadata = generateMetadata({
-  title: "Tentang",
-  description:
-    "Kenali Madiun Photography — studio fotografi di Kota Madiun yang bekerja dengan pendekatan editorial untuk pernikahan, potret, dan acara.",
-  url: "/about",
-})
+const title = "Tentang Studio Fotografi Madiun | Madiun Photography"
+const description =
+  "Kenali Madiun Photography — studio fotografi di Kota Madiun dengan pendekatan editorial untuk pernikahan, pre-wedding, potret, keluarga, dan acara."
+
+export const metadata = generateMetadata({ title, description, path: "/about" })
 
 export default function AboutPage() {
   return (
     <div>
+      <JsonLd data={webPageSchema({ path: "/about", name: title, description, type: "AboutPage" })} />
+      <JsonLd
+        data={breadcrumbSchema([{ name: "Beranda", path: "/" }, { name: "Tentang", path: "/about" }])}
+      />
       <PageHeader
         eyebrow="Tentang"
-        title="Fotografi yang dikerjakan dengan sabar."
+        title="Fotografi di Madiun yang dikerjakan dengan sabar."
         lead="Madiun Photography adalah studio fotografi di Kota Madiun. Kami bekerja dalam tim kecil agar setiap klien tetap terhubung dengan fotografer yang memotret sesinya."
       />
 
@@ -28,9 +33,12 @@ export default function AboutPage() {
           <figure className="lg:col-span-5">
             <div className="relative aspect-[3/4] overflow-hidden border border-border bg-muted">
               <SmartImage
-                src="/images/preweding.png"
+                src="/images/preweding.jpg"
                 alt="Pasangan pengantin adat Jawa berfoto pre-wedding di kawasan pegunungan"
                 fill
+                width={900}
+                height={1200}
+                priority
                 sizes="(min-width: 1024px) 40vw, 100vw"
                 className="object-cover object-top"
               />

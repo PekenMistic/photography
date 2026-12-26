@@ -1,16 +1,10 @@
-"use client"
-
 import { Plus } from "lucide-react"
-import { useDatabase } from "@/lib/database-context"
+import { defaultFaqs } from "@/lib/site"
+import type { FaqData } from "@/lib/content"
 
-export default function FaqSection() {
-  const { faqs } = useDatabase()
-
-  const activeFaqs = faqs
-    .filter((faq) => faq.active)
-    .sort((a, b) => a.order - b.order)
-
-  if (activeFaqs.length === 0) return null
+export default function FaqSection({ faqs }: { faqs: FaqData[] }) {
+  const items: { id: string; question: string; answer: string }[] =
+    faqs.length > 0 ? faqs : [...defaultFaqs]
 
   return (
     <section className="py-20 lg:py-28">
@@ -26,7 +20,7 @@ export default function FaqSection() {
         </div>
 
         <div className="border-t border-border lg:col-span-7 lg:col-start-6">
-          {activeFaqs.map((faq) => (
+          {items.map((faq) => (
             <details key={faq.id} className="group border-b border-border">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left [&::-webkit-details-marker]:hidden">
                 <span className="font-serif text-xl tracking-tight text-foreground sm:text-2xl">

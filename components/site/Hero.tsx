@@ -11,7 +11,7 @@ export default function Hero() {
           <p className="eyebrow text-accent">Studio Fotografi · Madiun</p>
 
           <h1 className="mt-6 font-serif text-5xl leading-[0.95] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-            Setiap momen punya <em className="italic text-accent">cahayanya</em> sendiri.
+            Setiap momen di Madiun punya <em className="italic text-accent">cahayanya</em> sendiri.
           </h1>
 
           <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
@@ -59,6 +59,8 @@ export default function Hero() {
                 src="/images/photo.jpg"
                 alt="Kamera film Zenit 11 dengan lensa Helios-44M di atas meja kayu"
                 fill
+                width={1200}
+                height={1500}
                 sizes="(min-width: 1024px) 45vw, 100vw"
                 priority
                 className="object-cover"

@@ -5,14 +5,13 @@ import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 import SmartImage from "@/components/SmartImage"
 import PageHeader from "@/components/site/PageHeader"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
-import { useDatabase } from "@/lib/database-context"
 import { canonicalCategory, serviceCategories } from "@/lib/site"
+import type { PortfolioItemData } from "@/lib/content"
 import { cn } from "@/lib/utils"
 
 const ALL = "Semua"
 
-export default function PortfolioGallery() {
-  const { portfolioItems, loading, error } = useDatabase()
+export default function PortfolioGallery({ items: portfolioItems }: { items: PortfolioItemData[] }) {
   const [selectedCategory, setSelectedCategory] = useState(ALL)
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
@@ -51,7 +50,7 @@ export default function PortfolioGallery() {
     <div>
       <PageHeader
         eyebrow="Portofolio"
-        title="Karya yang sudah kami buat"
+        title="Portofolio fotografi di Madiun"
         lead="Kumpulan bingkai dari pernikahan, potret, dan acara yang pernah kami dokumentasikan."
       />
 
@@ -102,25 +101,7 @@ export default function PortfolioGallery() {
             </div>
           </div>
 
-          {loading && (
-            <div className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-              {[0, 1, 2].map((index) => (
-                <div key={index} className="animate-pulse">
-                  <div className="aspect-[4/5] bg-muted" />
-                  <div className="mt-4 h-3 w-16 bg-muted" />
-                  <div className="mt-3 h-6 w-2/3 bg-muted" />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {!loading && error && (
-            <p className="mt-12 text-sm text-destructive">
-              Gagal memuat portofolio: {error}
-            </p>
-          )}
-
-          {!loading && !error && filteredItems.length === 0 && (
+          {filteredItems.length === 0 && (
             <div className="mt-12 max-w-md">
               <p className="font-serif text-2xl text-foreground">
                 {portfolioItems.length === 0 ? "Belum ada karya" : "Tidak ada hasil"}
@@ -133,7 +114,7 @@ export default function PortfolioGallery() {
             </div>
           )}
 
-          {!loading && !error && filteredItems.length > 0 && (
+          {filteredItems.length > 0 && (
             <>
               <p
                 className="mt-8 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground"
@@ -154,6 +135,9 @@ export default function PortfolioGallery() {
                           src={item.imageUrl}
                           alt={item.title}
                           fill
+                          width={1200}
+                          height={1500}
+                          priority={index === 0}
                           sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
                           className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                         />
@@ -188,6 +172,8 @@ export default function PortfolioGallery() {
                   src={activeItem.imageUrl}
                   alt={activeItem.title}
                   fill
+                  width={1200}
+                  height={900}
                   sizes="(min-width: 768px) 896px, 100vw"
                   className="object-contain"
                 />

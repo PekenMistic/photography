@@ -31,6 +31,12 @@ interface SmartImageProps {
   priority?: boolean
 }
 
+// Gambar "fill" tetap butuh rasio intrinsik agar browser bisa memesan ruang sebelum
+// gambar selesai dimuat (mencegah layout shift). Pemanggil dapat menimpanya sesuai
+// rasio kontainer yang dipakai.
+const FALLBACK_WIDTH = 1200
+const FALLBACK_HEIGHT = 1500
+
 /**
  * next/image melempar error bila host gambar belum terdaftar di next.config.
  * Karena URL gambar berasal dari panel admin, gambar dari host lain dirender
@@ -47,6 +53,8 @@ export default function SmartImage({
   priority,
 }: SmartImageProps) {
   const usable = src && !src.includes("placeholder")
+  const resolvedWidth = width ?? (fill ? FALLBACK_WIDTH : undefined)
+  const resolvedHeight = height ?? (fill ? FALLBACK_HEIGHT : undefined)
 
   if (!usable) {
     return (
@@ -69,12 +77,11 @@ export default function SmartImage({
       <Image
         src={src}
         alt={alt}
-        fill={fill}
-        width={fill ? undefined : width}
-        height={fill ? undefined : height}
+        width={resolvedWidth ?? 0}
+        height={resolvedHeight ?? 0}
         sizes={sizes}
         priority={priority}
-        className={className}
+        className={cn(fill && "absolute inset-0 h-full w-full", className)}
       />
     )
   }
@@ -84,8 +91,8 @@ export default function SmartImage({
     <img
       src={src}
       alt={alt}
-      width={fill ? undefined : width}
-      height={fill ? undefined : height}
+      width={resolvedWidth}
+      height={resolvedHeight}
       sizes={sizes}
       loading={priority ? "eager" : "lazy"}
       decoding="async"

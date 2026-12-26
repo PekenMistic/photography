@@ -4,26 +4,43 @@ import { and, desc, eq, ne } from "drizzle-orm"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import SmartImage from "@/components/SmartImage"
 import CtaBand from "@/components/site/CtaBand"
+import JsonLd from "@/components/JsonLd"
 import { db } from "@/lib/database/config"
 import { blogPosts } from "@/lib/database/schema"
 import { formatDate } from "@/lib/site"
+import { generateMetadata as buildMetadata } from "@/lib/seo-config"
+import { blogPostingSchema, breadcrumbSchema } from "@/lib/schema"
 
 export const dynamic = "force-dynamic"
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   try {
     const [post] = await db
-      .select({ title: blogPosts.title, excerpt: blogPosts.excerpt })
+      .select({
+        title: blogPosts.title,
+        excerpt: blogPosts.excerpt,
+        image: blogPosts.image,
+        author: blogPosts.author,
+        date: blogPosts.date,
+        createdAt: blogPosts.createdAt,
+        updatedAt: blogPosts.updatedAt,
+      })
       .from(blogPosts)
       .where(eq(blogPosts.id, params.slug))
       .limit(1)
-    if (!post) return { title: "Artikel tidak ditemukan | Madiun Photography" }
-    return {
-      title: `${post.title} | Madiun Photography`,
+    if (!post) return buildMetadata({ title: "Artikel tidak ditemukan | Madiun Photography", noIndex: true })
+    return buildMetadata({
+      title: `${post.title.trim()} | Madiun Photography`,
       description: post.excerpt || undefined,
-    }
+      path: `/blog/${params.slug}`,
+      image: post.image || undefined,
+      type: "article",
+      publishedTime: post.date || (post.createdAt ? post.createdAt.toISOString() : undefined),
+      modifiedTime: post.updatedAt ? post.updatedAt.toISOString() : undefined,
+      authors: post.author ? [post.author] : undefined,
+    })
   } catch {
-    return { title: "Artikel tidak ditemukan | Madiun Photography" }
+    return buildMetadata({ title: "Artikel tidak ditemukan | Madiun Photography", noIndex: true })
   }
 }
 
@@ -68,6 +85,27 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
   return (
     <div>
+      <JsonLd
+        data={blogPostingSchema({
+          id: post.id,
+          title: post.title,
+          excerpt: post.excerpt,
+          image: post.image,
+          author: post.author,
+          date: post.date,
+          category: post.category,
+          tags: post.tags,
+          createdAt: post.createdAt,
+          updatedAt: post.updatedAt,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Beranda", path: "/" },
+          { name: "Jurnal", path: "/blog" },
+          { name: post.title, path: `/blog/${post.id}` },
+        ])}
+      />
       <article>
         <header className="border-b border-border">
           <div className="container-page py-12 lg:py-16">
@@ -109,6 +147,8 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                   src={post.image}
                   alt={post.title}
                   fill
+                  width={1200}
+                  height={675}
                   priority
                   sizes="(min-width: 1024px) 896px, 100vw"
                   className="object-cover"
@@ -155,6 +195,8 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                         src={related.image}
                         alt={related.title}
                         fill
+                        width={1200}
+                        height={750}
                         sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       />

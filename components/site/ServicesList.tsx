@@ -1,28 +1,15 @@
-"use client"
-
 import Link from "next/link"
 import { Check } from "lucide-react"
-import { useDatabase } from "@/lib/database-context"
 import { formatPrice, serviceCategories } from "@/lib/site"
+import type { ServiceData } from "@/lib/content"
 
-export default function ServicesList() {
-  const { services, loading } = useDatabase()
+export default function ServicesList({ services }: { services: ServiceData[] }) {
   const activeServices = services.filter((service) => service.active)
 
   return (
     <section className="border-b border-border py-16 lg:py-20">
       <div className="container-page">
-        {loading ? (
-          <div className="space-y-10" aria-hidden="true">
-            {[0, 1, 2].map((index) => (
-              <div key={index} className="animate-pulse border-t border-border pt-6">
-                <div className="h-8 w-56 bg-muted" />
-                <div className="mt-4 h-4 w-full max-w-xl bg-muted" />
-                <div className="mt-2 h-4 w-2/3 max-w-md bg-muted" />
-              </div>
-            ))}
-          </div>
-        ) : activeServices.length > 0 ? (
+        {activeServices.length > 0 ? (
           <div>
             {activeServices.map((service) => {
               const price = formatPrice(service.priceFrom ?? "")

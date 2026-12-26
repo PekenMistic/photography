@@ -1,6 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 
 // API Types matching database schema
 export interface PortfolioItem {
@@ -218,6 +219,8 @@ const apiCall = async (url: string, options?: RequestInit) => {
 }
 
 export function DatabaseProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
+  const isAdminRoute = pathname?.startsWith('/admin') ?? false
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [messages, setMessages] = useState<Message[]>([])
@@ -227,7 +230,7 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
   const [faqs, setFaqs] = useState<FAQ[]>([])
   const [settings, setSettings] = useState<Setting[]>([])
   const [stats, setStats] = useState<Stats | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(isAdminRoute)
   const [error, setError] = useState<string | null>(null)
 
   // Portfolio functions
@@ -601,8 +604,11 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Initial data loading
+  // Halaman publik dirender di server, jadi context tidak perlu menarik seluruh data
+  // (termasuk booking, pesan, dan statistik) di setiap kunjungan. Hanya /admin yang memuatnya.
   useEffect(() => {
+    if (!isAdminRoute) return
+
     const loadInitialData = async () => {
       setLoading(true)
       setError(null)
@@ -627,7 +633,7 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
 
     loadInitialData()
-  }, [])
+  }, [isAdminRoute])
 
   const value: DatabaseContextType = {
     portfolioItems,

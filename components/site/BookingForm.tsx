@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select"
 import { useDatabase } from "@/lib/database-context"
 import { serviceCategories } from "@/lib/site"
+import type { ServiceData } from "@/lib/content"
 
 const OTHER_OPTION = "Lainnya"
 
@@ -32,8 +33,8 @@ const emptyForm = {
 const fieldClass =
   "h-11 rounded-sm border-input bg-card text-sm text-foreground placeholder:text-muted-foreground"
 
-export default function BookingForm() {
-  const { addBooking, services } = useDatabase()
+export default function BookingForm({ services }: { services: ServiceData[] }) {
+  const { addBooking } = useDatabase()
   const [form, setForm] = useState(emptyForm)
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")

@@ -1,18 +1,14 @@
-"use client"
-
 import { Star } from "lucide-react"
-import { useDatabase } from "@/lib/database-context"
 import { formatDate } from "@/lib/site"
+import type { ReviewData } from "@/lib/content"
 
-export default function ReviewsSection() {
-  const { reviews } = useDatabase()
-
-  const approved = reviews
-    .filter((review) => review.approved)
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
+export default function ReviewsSection({ reviews }: { reviews: ReviewData[] }) {
+  const approved = [...reviews]
+    .sort((a, b) => {
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0
+      return bTime - aTime
+    })
     .slice(0, 3)
 
   if (approved.length === 0) return null

@@ -21,9 +21,8 @@ const emptyForm = { name: "", email: "", phone: "", subject: "", message: "" }
 
 const fieldClass = "h-11 rounded-sm border-input bg-card text-sm text-foreground placeholder:text-muted-foreground"
 
-export default function ContactPage() {
-  const { addMessage, settings } = useDatabase()
-  const whatsappSetting = settings.find((setting) => setting.key === "contact_whatsapp")?.value
+export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: string }) {
+  const { addMessage } = useDatabase()
 
   const [form, setForm] = useState(emptyForm)
   const [submitting, setSubmitting] = useState(false)
@@ -68,7 +67,7 @@ export default function ContactPage() {
     <div>
       <PageHeader
         eyebrow="Kontak"
-        title="Mari berkolaborasi."
+        title="Hubungi studio fotografi di Madiun."
         lead="Ceritakan momen yang ingin Anda abadikan. Kami membalas melalui WhatsApp atau email."
       />
 

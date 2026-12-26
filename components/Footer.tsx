@@ -1,8 +1,5 @@
-"use client"
-
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
-import { useDatabase } from "@/lib/database-context"
 import {
   formatDisplayPhone,
   navigation,
@@ -11,9 +8,7 @@ import {
   whatsappLink,
 } from "@/lib/site"
 
-const Footer = () => {
-  const { settings } = useDatabase()
-  const whatsappSetting = settings.find((setting) => setting.key === "contact_whatsapp")?.value
+const Footer = ({ whatsapp: whatsappSetting }: { whatsapp?: string }) => {
   const currentYear = new Date().getFullYear()
 
   return (

@@ -1,7 +1,7 @@
 import SmartImage from "@/components/SmartImage"
 import { processSteps } from "@/lib/site"
 
-export default function Approach() {
+export default function Approach({ priorityImage = false }: { priorityImage?: boolean }) {
   return (
     <section className="border-b border-border bg-muted/40 py-20 lg:py-28">
       <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-10">
@@ -21,6 +21,9 @@ export default function Approach() {
                 src="/images/camera.jpg"
                 alt="Tangan fotografer mengatur dial kamera di bawah cahaya sore"
                 fill
+                width={1200}
+                height={1500}
+                priority={priorityImage}
                 sizes="(min-width: 1024px) 35vw, 100vw"
                 className="object-cover"
               />

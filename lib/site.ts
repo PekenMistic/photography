@@ -25,32 +25,93 @@ export const serviceCategories = [
   {
     name: "Wedding",
     description:
-      "Dokumentasi akad, resepsi, dan momen di antara keduanya — dari persiapan hingga tamu terakhir pulang.",
+      "Dokumentasi akad, resepsi, dan momen di antara keduanya — dari persiapan hingga tamu terakhir pulang. Kami mengikuti ritme acara tanpa banyak arahan agar suasananya tetap terasa seperti aslinya.",
   },
   {
     name: "Pre-Wedding",
     description:
-      "Sesi potret pasangan sebelum hari pernikahan, di lokasi yang dipilih bersama.",
+      "Sesi potret pasangan sebelum hari pernikahan, di lokasi yang dipilih bersama. Waktu yang lapang membuat kami bisa menunggu cahaya dan suasana yang tepat.",
   },
   {
     name: "Portret",
     description:
-      "Potret individu, wisuda, dan foto profesional untuk kebutuhan pribadi maupun kerja.",
+      "Potret individu, wisuda, dan foto profesional untuk kebutuhan pribadi maupun kerja. Sesi berjalan santai dengan arahan ringan agar hasilnya tetap terasa alami.",
   },
   {
     name: "Keluarga",
     description:
-      "Potret keluarga di studio atau di luar ruangan, dengan ritme yang nyaman untuk anak-anak.",
+      "Potret keluarga di studio atau di luar ruangan, dengan ritme yang nyaman untuk anak-anak. Kami memberi ruang untuk bermain dan tertawa sebelum bingkai yang tenang diambil.",
   },
   {
     name: "Acara",
     description:
-      "Ulang tahun, pertemuan keluarga besar, dan perayaan lain yang layak diingat.",
+      "Ulang tahun, pertemuan keluarga besar, dan perayaan lain yang layak diingat. Fokus kami pada momen kecil yang sering terlewat: sambutan, tawa, dan pertemuan kembali.",
   },
   {
     name: "Korporat",
     description:
-      "Foto tim, produk, dan liputan acara perusahaan untuk kebutuhan komunikasi Anda.",
+      "Foto tim, produk, dan liputan acara perusahaan untuk kebutuhan komunikasi Anda. Hasilnya diserahkan rapi dan konsisten dengan identitas perusahaan.",
+  },
+] as const
+
+/**
+ * Pertanyaan umum bawaan yang dipakai selama tabel FAQ di panel admin masih kosong.
+ * Isinya disusun dari informasi yang sudah tercantum di halaman Harga, Layanan, dan Booking.
+ */
+export const defaultFaqs = [
+  {
+    id: "faq-jenis-sesi",
+    question: "Jenis sesi apa saja yang bisa dipesan?",
+    answer:
+      "Ada enam jenis sesi: Wedding, Pre-Wedding, Portret, Keluarga, Acara, dan Korporat. Rincian tiap jenis sesi ada di halaman Layanan, dan semuanya bisa disesuaikan setelah kita berbicara.",
+    category: "Layanan",
+    order: 1,
+    active: true,
+  },
+  {
+    id: "faq-harga",
+    question: "Berapa kisaran harga paketnya?",
+    answer:
+      "Paket Basic mulai Rp 800.000 per sesi, Standard Rp 2.500.000 per acara, dan Premium Rp 5.000.000 per acara. Rincian isi tiap paket ada di halaman Harga; untuk kebutuhan di luar ketiganya kami menyusun penawaran sendiri.",
+    category: "Harga",
+    order: 2,
+    active: true,
+  },
+  {
+    id: "faq-booking",
+    question: "Bagaimana cara memesan jadwal?",
+    answer:
+      "Isi formulir di halaman Booking dengan detail acara Anda. Kami akan membalas lewat WhatsApp atau email untuk konfirmasi jadwal dan penawaran sebelum hari pemotretan.",
+    category: "Booking",
+    order: 3,
+    active: true,
+  },
+  {
+    id: "faq-penyerahan",
+    question: "Berapa lama hasil foto diserahkan?",
+    answer:
+      "Paket Standard mencantumkan penyerahan 5 hari dan Premium 3 hari setelah seleksi, masing-masing dengan jumlah revisi yang tertera di halaman Harga. Perkiraan waktu untuk paket lain kami sampaikan saat konfirmasi booking.",
+    category: "Proses",
+    order: 4,
+    active: true,
+  },
+  {
+    id: "faq-lokasi",
+    question: "Apakah melayani lokasi di luar Kota Madiun?",
+    answer:
+      "Kami berbasis di Kota Madiun dan melayani Madiun serta sekitarnya. Ceritakan rencana lokasi Anda lewat halaman Kontak, lalu kami sampaikan ketersediaan dan penyesuaian biaya perjalanan.",
+    category: "Lokasi",
+    order: 5,
+    active: true,
+  },
+  {
+    id: "faq-galeri",
+    question: "Bagaimana hasil foto dibagikan?",
+    answer:
+      "Setiap paket menyertakan galeri daring yang bisa Anda bagikan ke keluarga. Paket Standard dan Premium juga menyertakan cetak foto dan album.",
+    category: "Proses",
+    order: 6,
+    active: true,
   },
 ] as const
 

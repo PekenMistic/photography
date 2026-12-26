@@ -1,29 +1,40 @@
 import Link from "next/link"
 import PageHeader from "@/components/site/PageHeader"
 import BookingForm from "@/components/site/BookingForm"
+import FaqSection from "@/components/site/FaqSection"
+import JsonLd from "@/components/JsonLd"
 import { processSteps, site } from "@/lib/site"
 import { generateMetadata } from "@/lib/seo-config"
+import { breadcrumbSchema, webPageSchema } from "@/lib/schema"
+import { getActiveFaqs, getActiveServices } from "@/lib/content"
 
-export const metadata = generateMetadata({
-  title: "Booking",
-  description:
-    "Ajukan jadwal sesi fotografi bersama Madiun Photography. Isi detail acara dan kami akan menghubungi Anda untuk konfirmasi.",
-  url: "/book",
-})
+export const dynamic = "force-dynamic"
 
-export default function BookPage() {
+const title = "Booking Sesi Fotografi Madiun | Madiun Photography"
+const description =
+  "Ajukan jadwal sesi fotografi bersama Madiun Photography. Isi detail acara, lalu kami menghubungi Anda lewat WhatsApp atau email untuk konfirmasi."
+
+export const metadata = generateMetadata({ title, description, path: "/book" })
+
+export default async function BookPage() {
+  const [services, faqs] = await Promise.all([getActiveServices(), getActiveFaqs()])
+
   return (
     <div>
+      <JsonLd data={webPageSchema({ path: "/book", name: title, description })} />
+      <JsonLd
+        data={breadcrumbSchema([{ name: "Beranda", path: "/" }, { name: "Booking", path: "/book" }])}
+      />
       <PageHeader
         eyebrow="Booking"
-        title="Ajukan jadwal sesi Anda."
+        title="Ajukan jadwal sesi fotografi di Madiun."
         lead="Isi detail di bawah ini. Kami akan membaca kebutuhan Anda lalu menghubungi lewat WhatsApp atau email untuk konfirmasi jadwal dan penawaran."
       />
 
       <section className="border-b border-border py-14 lg:py-20">
         <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <BookingForm />
+            <BookingForm services={services} />
           </div>
 
           <aside className="lg:col-span-4 lg:col-start-9">
@@ -57,6 +68,8 @@ export default function BookPage() {
           </aside>
         </div>
       </section>
+
+      <FaqSection faqs={faqs} />
     </div>
   )
 }

@@ -1,18 +1,16 @@
-"use client"
-
 import { Star } from "lucide-react"
 import PageHeader from "@/components/site/PageHeader"
 import ReviewForm from "@/components/ReviewForm"
 import CtaBand from "@/components/site/CtaBand"
-import { useDatabase } from "@/lib/database-context"
 import { formatDate } from "@/lib/site"
+import type { ReviewData } from "@/lib/content"
 
-export default function ReviewsPage() {
-  const { reviews, loading } = useDatabase()
-
-  const approvedReviews = reviews
-    .filter((review) => review.approved)
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+export default function ReviewsContent({ reviews }: { reviews: ReviewData[] }) {
+  const approvedReviews = [...reviews].sort((a, b) => {
+    const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0
+    const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0
+    return bTime - aTime
+  })
 
   const averageRating =
     approvedReviews.length > 0
@@ -23,24 +21,13 @@ export default function ReviewsPage() {
     <div>
       <PageHeader
         eyebrow="Ulasan"
-        title="Kata klien"
+        title="Ulasan klien Madiun Photography"
         lead="Pengalaman dari klien yang pernah memotret bersama Madiun Photography."
       />
 
       <section className="border-b border-border py-14 lg:py-20">
         <div className="container-page">
-          {loading ? (
-            <div className="grid gap-8 md:grid-cols-3" aria-hidden="true">
-              {[0, 1, 2].map((index) => (
-                <div key={index} className="animate-pulse border-t border-border pt-6">
-                  <div className="h-4 w-24 bg-muted" />
-                  <div className="mt-4 h-6 w-2/3 bg-muted" />
-                  <div className="mt-3 h-4 w-full bg-muted" />
-                  <div className="mt-2 h-4 w-5/6 bg-muted" />
-                </div>
-              ))}
-            </div>
-          ) : approvedReviews.length === 0 ? (
+          {approvedReviews.length === 0 ? (
             <div className="max-w-md">
               <p className="font-serif text-2xl text-foreground">Belum ada ulasan yang ditampilkan</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

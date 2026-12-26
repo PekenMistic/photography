@@ -6,24 +6,48 @@ import ReviewsSection from "@/components/site/ReviewsSection"
 import JournalPreview from "@/components/site/JournalPreview"
 import FaqSection from "@/components/site/FaqSection"
 import CtaBand from "@/components/site/CtaBand"
-import { generateMetadata } from "@/lib/seo-config"
+import JsonLd from "@/components/JsonLd"
+import { generateMetadata, siteConfig } from "@/lib/seo-config"
+import { webPageSchema } from "@/lib/schema"
+import {
+  getActiveFaqs,
+  getApprovedReviews,
+  getPortfolioItems,
+  getPublishedPosts,
+} from "@/lib/content"
+
+export const dynamic = "force-dynamic"
 
 export const metadata = generateMetadata({
-  description:
-    "Madiun Photography — studio fotografi di Madiun untuk pernikahan, pre-wedding, potret, keluarga, acara, dan korporat.",
-  url: "/",
+  path: "/",
+  title: siteConfig.defaultTitle,
+  description: siteConfig.description,
 })
 
-export default function Home() {
+export default async function Home() {
+  const [portfolio, posts, reviews, faqs] = await Promise.all([
+    getPortfolioItems(),
+    getPublishedPosts(),
+    getApprovedReviews(),
+    getActiveFaqs(),
+  ])
+
   return (
     <>
+      <JsonLd
+        data={webPageSchema({
+          path: "/",
+          name: siteConfig.defaultTitle,
+          description: siteConfig.description,
+        })}
+      />
       <Hero />
-      <PortfolioPreview />
+      <PortfolioPreview items={portfolio} />
       <Approach />
       <Specialties />
-      <ReviewsSection />
-      <JournalPreview />
-      <FaqSection />
+      <ReviewsSection reviews={reviews} />
+      <JournalPreview posts={posts} />
+      <FaqSection faqs={faqs} />
       <CtaBand />
     </>
   )

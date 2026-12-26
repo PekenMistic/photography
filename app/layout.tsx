@@ -6,7 +6,10 @@ import { ThemeProvider } from "@/components/ThemeProvider"
 import { DatabaseProvider } from "@/lib/database-context"
 import { ToastProvider } from "@/components/ui/luxury-toast"
 import ConditionalLayout from "@/components/ConditionalLayout"
-import { generateMetadata, structuredData } from "@/lib/seo-config"
+import JsonLd from "@/components/JsonLd"
+import { generateMetadata } from "@/lib/seo-config"
+import { studioSchema, websiteSchema } from "@/lib/schema"
+import { getWhatsAppNumber } from "@/lib/content"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
 const instrumentSerif = Instrument_Serif({
@@ -17,11 +20,7 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 })
 
-export const metadata: Metadata = generateMetadata({
-  title: "Studio Fotografi Profesional di Madiun",
-  description:
-    "Madiun Photography mengabadikan pernikahan, pre-wedding, potret, keluarga, dan acara di Madiun dan sekitarnya dengan pendekatan editorial.",
-})
+export const metadata: Metadata = generateMetadata({ path: "/" })
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -32,7 +31,9 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const whatsapp = await getWhatsAppNumber()
+
   return (
     <html lang="id" className="bg-background" suppressHydrationWarning>
       <head>
@@ -43,12 +44,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Madiun Photography" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
       </head>
       <body className={`${inter.variable} ${instrumentSerif.variable} font-sans antialiased`}>
+        <JsonLd data={studioSchema} />
+        <JsonLd data={websiteSchema} />
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-38YVB9VHYH" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">{`
           window.dataLayer = window.dataLayer || [];
@@ -86,7 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ToastProvider>
             <DatabaseProvider>
               {/* ConditionalLayout handles hiding Navbar/Footer on /admin */}
-              <ConditionalLayout>{children}</ConditionalLayout>
+              <ConditionalLayout whatsapp={whatsapp}>{children}</ConditionalLayout>
             </DatabaseProvider>
           </ToastProvider>
         </ThemeProvider>

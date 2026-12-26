@@ -1,14 +1,35 @@
 import type { Metadata } from "next"
 import ReviewsContent from "@/components/site/ReviewsContent"
+import JsonLd from "@/components/JsonLd"
 import { generateMetadata } from "@/lib/seo-config"
+import { breadcrumbSchema, webPageSchema } from "@/lib/schema"
+import { getApprovedReviews } from "@/lib/content"
 
-export const metadata: Metadata = generateMetadata({
-  title: "Ulasan Klien",
-  description:
-    "Ulasan dan pengalaman klien yang pernah memotret bersama Madiun Photography.",
-  url: "/reviews",
-})
+export const dynamic = "force-dynamic"
 
-export default function ReviewsPage() {
-  return <ReviewsContent />
+const title = "Ulasan Klien Madiun Photography | Studio Foto Madiun"
+const description =
+  "Ulasan dan pengalaman klien yang pernah memotret bersama Madiun Photography — pernikahan, pre-wedding, potret, keluarga, dan acara di Madiun."
+
+export const metadata: Metadata = generateMetadata({ title, description, path: "/reviews" })
+
+export default async function ReviewsPage() {
+  const reviews = await getApprovedReviews()
+
+  return (
+    <>
+      <JsonLd
+        data={webPageSchema({
+          path: "/reviews",
+          name: title,
+          description,
+          type: "CollectionPage",
+        })}
+      />
+      <JsonLd
+        data={breadcrumbSchema([{ name: "Beranda", path: "/" }, { name: "Ulasan", path: "/reviews" }])}
+      />
+      <ReviewsContent reviews={reviews} />
+    </>
+  )
 }
