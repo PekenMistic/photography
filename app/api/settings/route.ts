@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { settings } from '@/lib/database/schema';
 
 export async function GET() {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const settingsList = await db.select().from(settings);
     return NextResponse.json({ success: true, data: settingsList });
@@ -12,6 +14,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const body = await request.json();
     const { key, value, description } = body;

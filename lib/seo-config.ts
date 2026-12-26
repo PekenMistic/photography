@@ -1,88 +1,101 @@
-import { Metadata } from 'next'
+import type { Metadata } from "next"
 
 export const siteConfig = {
   name: "Madiun Photography",
-  description: "Professional photography services in Madiun. Specializing in weddings, portraits, events, and commercial photography. Capturing your precious moments with artistic vision and technical excellence.",
   url: "https://madiunphotography.com",
-  ogImage: "https://madiunphotography.com/og-image.jpg",
+  locale: "id_ID",
+  language: "id-ID",
+  defaultTitle: "Studio Fotografi Profesional di Madiun | Madiun Photography",
+  description:
+    "Madiun Photography adalah studio fotografi di Kota Madiun untuk pernikahan, pre-wedding, potret, keluarga, acara, dan korporat di Madiun dan sekitarnya.",
+  ogImage: {
+    path: "/og-image.jpg",
+    width: 1200,
+    height: 630,
+    alt: "Madiun Photography — studio fotografi di Kota Madiun",
+  },
   links: {
-    twitter: "https://twitter.com/madiunphoto",
     instagram: "https://instagram.com/madiunphotography",
     facebook: "https://facebook.com/madiunphotography",
+    twitter: "https://twitter.com/madiunphoto",
   },
-  keywords: [
-    "photography",
-    "wedding photography",
-    "portrait photography",
-    "event photography",
-    "Madiun photographer",
-    "professional photography",
-    "commercial photography",
-    "family photography",
-    "engagement photography",
-    "corporate photography"
-  ],
-  author: "Madiun Photography Team",
-  creator: "Madiun Photography",
-  publisher: "Madiun Photography",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
+} as const
+
+/** URL absolut untuk sebuah path internal ("/" atau "/services"). */
+export function pageUrl(path = "/") {
+  if (/^https?:\/\//.test(path)) return path
+  return path === "/" ? `${siteConfig.url}/` : `${siteConfig.url}${path.startsWith("/") ? path : `/${path}`}`
+}
+
+export function ogImageUrl(image?: string) {
+  return image ? pageUrl(image) : pageUrl(siteConfig.ogImage.path)
+}
+
+interface SeoOptions {
+  /** Judul lengkap halaman. Disusun manual agar panjangnya 30–60 karakter. */
+  title?: string
+  description?: string
+  path?: string
+  image?: string
+  type?: "website" | "article"
+  noIndex?: boolean
+  publishedTime?: string
+  modifiedTime?: string
+  authors?: string[]
 }
 
 export function generateMetadata({
   title,
   description,
+  path = "/",
   image,
-  url,
+  type = "website",
   noIndex = false,
-}: {
-  title?: string
-  description?: string
-  image?: string
-  url?: string
-  noIndex?: boolean
-} = {}): Metadata {
-  const metaTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name
+  publishedTime,
+  modifiedTime,
+  authors,
+}: SeoOptions = {}): Metadata {
+  const metaTitle = title || siteConfig.defaultTitle
   const metaDescription = description || siteConfig.description
-  const metaImage = image || siteConfig.ogImage
-  const metaUrl = url ? `${siteConfig.url}${url}` : siteConfig.url
+  const canonical = pageUrl(path)
+  const imageUrl = ogImageUrl(image)
 
   return {
+    metadataBase: new URL(siteConfig.url),
     title: metaTitle,
     description: metaDescription,
-    keywords: siteConfig.keywords,
-    authors: [{ name: siteConfig.author }],
-    creator: siteConfig.creator,
-    publisher: siteConfig.publisher,
-    formatDetection: siteConfig.formatDetection,
-    metadataBase: new URL(siteConfig.url),
     alternates: {
-      canonical: metaUrl,
+      canonical,
     },
     openGraph: {
-      type: "website",
-      locale: "en_US",
-      url: metaUrl,
+      type,
+      locale: siteConfig.locale,
+      url: canonical,
       title: metaTitle,
       description: metaDescription,
       siteName: siteConfig.name,
       images: [
         {
-          url: metaImage,
-          width: 1200,
-          height: 630,
-          alt: metaTitle,
+          url: imageUrl,
+          ...(image
+            ? {}
+            : { width: siteConfig.ogImage.width, height: siteConfig.ogImage.height }),
+          alt: image ? metaTitle : siteConfig.ogImage.alt,
         },
       ],
+      ...(type === "article"
+        ? {
+            publishedTime,
+            modifiedTime,
+            authors,
+          }
+        : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: metaTitle,
       description: metaDescription,
-      images: [metaImage],
+      images: [imageUrl],
       creator: "@madiunphoto",
     },
     robots: {
@@ -99,68 +112,5 @@ export function generateMetadata({
     verification: {
       google: "LgY7cWTmvlye8z_klg3U0FFrEpuVpDOVEOxkLFRdky4",
     },
-  }
-}
-
-export const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "Madiun Photography",
-  "description": "Professional photography services specializing in weddings, portraits, and events in Madiun, Indonesia.",
-  "url": "https://madiunphotography.com",
-  "telephone": "+62-123-456-7890",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Jl. Photography Street No. 123",
-    "addressLocality": "Madiun",
-    "addressRegion": "East Java",
-    "postalCode": "63100",
-    "addressCountry": "ID"
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": -7.6298,
-    "longitude": 111.5239
-  },
-  "openingHours": [
-    "Mo-Fr 09:00-18:00",
-    "Sa 09:00-16:00"
-  ],
-  "priceRange": "$$",
-  "image": "https://madiunphotography.com/logo.jpg",
-  "sameAs": [
-    "https://www.facebook.com/madiunphotography",
-    "https://www.instagram.com/madiunphotography",
-    "https://twitter.com/madiunphoto"
-  ],
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "Photography Services",
-    "itemListElement": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Wedding Photography",
-          "description": "Complete wedding photography coverage including ceremony, reception, and portraits."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Portrait Photography",
-          "description": "Professional portrait sessions for individuals, families, and corporate headshots."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Event Photography",
-          "description": "Coverage of corporate events, parties, and special occasions."
-        }
-      }
-    ]
   }
 }

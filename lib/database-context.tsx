@@ -1,6 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 
 // API Types matching database schema
 export interface PortfolioItem {
@@ -131,6 +132,22 @@ export interface Stats {
   monthlyRevenue: { month: string; revenue: number }[]
 }
 
+// Extra fields sent by public forms for server-side spam checks
+export interface AntiSpamFields {
+  website?: string
+  formElapsedMs?: number
+  turnstileToken?: string
+}
+
+export class ApiError extends Error {
+  status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
 // Context interface
 interface DatabaseContextType {
   // Portfolio
@@ -141,13 +158,13 @@ interface DatabaseContextType {
   
   // Bookings
   bookings: Booking[]
-  addBooking: (booking: Omit<Booking, 'id' | 'createdAt'>) => Promise<void>
+  addBooking: (booking: Omit<Booking, 'id' | 'createdAt'> & AntiSpamFields) => Promise<void>
   updateBooking: (id: string, updates: Partial<Booking>) => Promise<void>
   deleteBooking: (id: string) => Promise<void>
   
   // Messages
   messages: Message[]
-  addMessage: (message: Omit<Message, 'id' | 'createdAt'>) => Promise<void>
+  addMessage: (message: Omit<Message, 'id' | 'createdAt'> & AntiSpamFields) => Promise<void>
   updateMessage: (id: string, updates: Partial<Message>) => Promise<void>
   deleteMessage: (id: string) => Promise<void>
   
@@ -210,14 +227,36 @@ const apiCall = async (url: string, options?: RequestInit) => {
     ...options,
   })
   
-  if (!response.ok) {
-    throw new Error(`API call failed: ${response.statusText}`)
+  if (response.status === 401) {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.pathname.startsWith('/admin') &&
+      !window.location.pathname.startsWith('/admin/login')
+    ) {
+      window.location.replace('/admin/login')
+    }
+    throw new Error('Unauthorized')
   }
-  
+
+  if (!response.ok) {
+    let message = `API call failed: ${response.statusText}`
+    try {
+      const payload = await response.json()
+      if (payload && typeof payload.error === 'string' && payload.error.trim()) {
+        message = payload.error
+      }
+    } catch {
+      // Non-JSON error body; keep the default status message.
+    }
+    throw new ApiError(message, response.status)
+  }
+
   return response.json()
 }
 
 export function DatabaseProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
+  const isAdminRoute = (pathname?.startsWith('/admin') ?? false) && pathname !== '/admin/login'
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [messages, setMessages] = useState<Message[]>([])
@@ -227,7 +266,7 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
   const [faqs, setFaqs] = useState<FAQ[]>([])
   const [settings, setSettings] = useState<Setting[]>([])
   const [stats, setStats] = useState<Stats | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(isAdminRoute)
   const [error, setError] = useState<string | null>(null)
 
   // Portfolio functions
@@ -288,13 +327,13 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const addBooking = async (booking: Omit<Booking, 'id' | 'createdAt'>) => {
+  const addBooking = async (booking: Omit<Booking, 'id' | 'createdAt'> & AntiSpamFields) => {
     try {
       const response = await apiCall('/api/bookings', {
         method: 'POST',
         body: JSON.stringify(booking),
       })
-      setBookings(prev => [response.data, ...prev])
+      if (response.data) setBookings(prev => [response.data, ...prev])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add booking')
       throw err
@@ -336,13 +375,13 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const addMessage = async (message: Omit<Message, 'id' | 'createdAt'>) => {
+  const addMessage = async (message: Omit<Message, 'id' | 'createdAt'> & AntiSpamFields) => {
     try {
       const response = await apiCall('/api/messages', {
         method: 'POST',
         body: JSON.stringify(message),
       })
-      setMessages(prev => [response.data, ...prev])
+      if (response.data) setMessages(prev => [response.data, ...prev])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add message')
       throw err
@@ -601,8 +640,11 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Initial data loading
+  // Halaman publik dirender di server, jadi context tidak perlu menarik seluruh data
+  // (termasuk booking, pesan, dan statistik) di setiap kunjungan. Hanya /admin yang memuatnya.
   useEffect(() => {
+    if (!isAdminRoute) return
+
     const loadInitialData = async () => {
       setLoading(true)
       setError(null)
@@ -627,7 +669,7 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
 
     loadInitialData()
-  }, [])
+  }, [isAdminRoute])
 
   const value: DatabaseContextType = {
     portfolioItems,

@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { faqs } from '@/lib/database/schema';
 import { eq, asc, and, SQL } from 'drizzle-orm';
 // GET - Fetch all FAQs
 export async function GET(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const { searchParams } = new URL(request.url);
     const active = searchParams.get('active');
@@ -50,6 +52,7 @@ export async function GET(request: NextRequest) {
 
 // POST - Create new FAQ
 export async function POST(request: NextRequest) {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     const body = await request.json();
     const {

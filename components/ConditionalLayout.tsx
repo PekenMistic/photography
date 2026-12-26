@@ -4,7 +4,13 @@ import { usePathname } from "next/navigation"
 import Navbar from "@/components/Navbar"
 import Footer from "@/components/Footer"
 
-export default function ConditionalLayout({ children }: { children: React.ReactNode }) {
+export default function ConditionalLayout({
+  children,
+  whatsapp,
+}: {
+  children: React.ReactNode
+  whatsapp?: string
+}) {
   const pathname = usePathname()
   const isAdminRoute = pathname?.startsWith("/admin")
 
@@ -17,7 +23,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
     <div className="flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-grow">{children}</main>
-      <Footer />
+      <Footer whatsapp={whatsapp} />
     </div>
   )
 }

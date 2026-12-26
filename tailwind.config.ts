@@ -11,8 +11,8 @@ const config: Config = {
   	extend: {
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-playfair)', 'Georgia', 'serif'],
-        display: ['var(--font-montserrat)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-instrument-serif)', 'Georgia', 'serif'],
+        display: ['var(--font-instrument-serif)', 'Georgia', 'serif'],
       },
       fontSize: {
         'xs': ['0.75rem', { lineHeight: '1rem' }],
@@ -58,6 +58,11 @@ const config: Config = {
         'glow-teal-lg': '0 0 40px rgba(20, 184, 166, 0.4)',
       },
   		colors: {
+        gold: 'hsl(var(--gold))',
+        band: {
+          DEFAULT: 'hsl(var(--band))',
+          foreground: 'hsl(var(--band-foreground))',
+        },
         luxury: {
           gold: {
             50: '#fefdf8',

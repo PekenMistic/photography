@@ -1,0 +1,26 @@
+# Madiun Photography
+
+> Studio fotografi di Kota Madiun, Jawa Timur. Melayani sesi pernikahan, pre-wedding, potret, keluarga, acara, dan korporat di Madiun dan sekitarnya dengan pendekatan editorial.
+
+## Halaman utama
+
+- [Beranda](https://madiunphotography.com/): Pengantar studio, karya pilihan, pendekatan kerja, ulasan klien, dan pertanyaan umum.
+- [Layanan](https://madiunphotography.com/services): Enam jenis sesi fotografi beserta penjelasan tiap sesi dan alur kerja.
+- [Portofolio](https://madiunphotography.com/portfolio): Kumpulan karya pernikahan, pre-wedding, potret, keluarga, dan acara.
+- [Harga](https://madiunphotography.com/pricing): Paket Basic, Standard, dan Premium beserta isi dan kisaran harganya.
+- [Tentang](https://madiunphotography.com/about): Cerita dan nilai kerja studio.
+- [Jurnal](https://madiunphotography.com/blog): Catatan proses, tips, dan cerita di balik sesi pemotretan.
+- [Ulasan](https://madiunphotography.com/reviews): Ulasan klien yang sudah ditinjau studio.
+- [Booking](https://madiunphotography.com/book): Formulir pengajuan jadwal sesi.
+- [Kontak](https://madiunphotography.com/contact): WhatsApp, email, dan formulir pesan.
+
+## Fakta studio
+
+- Nama: Madiun Photography
+- Lokasi: Kota Madiun, Jawa Timur, Indonesia
+- Area layanan: Madiun dan sekitarnya
+- Jenis sesi: Wedding, Pre-Wedding, Portret, Keluarga, Acara, Korporat
+- Kisaran harga paket: Rp 800.000 (Basic) hingga Rp 5.000.000 (Premium)
+- Email: hello@madiunphotography.com
+- WhatsApp: +62 857-3247-4034
+- Instagram: https://instagram.com/madiunphotography

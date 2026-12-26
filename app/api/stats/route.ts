@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
+import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { portfolioItems, bookings, messages, reviews } from '@/lib/database/schema';
 import { count, sum, avg, eq } from 'drizzle-orm';
 
 // GET - Fetch dashboard statistics
 export async function GET() {
+  if (!(await getAdminSession())) return adminUnauthorized();
   try {
     // Get total counts
     const [portfolioCount] = await db.select({ count: count() }).from(portfolioItems);
