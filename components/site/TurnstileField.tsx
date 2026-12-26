@@ -41,11 +41,12 @@ function loadTurnstileScript() {
 }
 
 export default function TurnstileField({
+  siteKey,
   onToken,
 }: {
+  siteKey?: string
   onToken: (token: string | null) => void
 }) {
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   const containerRef = useRef<HTMLDivElement | null>(null)
   const onTokenRef = useRef(onToken)
   onTokenRef.current = onToken

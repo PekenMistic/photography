@@ -36,9 +36,14 @@ const emptyForm = {
 const fieldClass =
   "h-11 rounded-sm border-input bg-card text-sm text-foreground placeholder:text-muted-foreground"
 
-const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
-export default function BookingForm({ services }: { services: ServiceData[] }) {
+export default function BookingForm({
+  services,
+  turnstileSiteKey,
+}: {
+  services: ServiceData[]
+  turnstileSiteKey?: string
+}) {
   const { addBooking } = useDatabase()
   const [form, setForm] = useState(emptyForm)
   const [submitting, setSubmitting] = useState(false)
@@ -92,7 +97,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
       return
     }
 
-    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+    if (turnstileSiteKey && !turnstileToken) {
       setStatus("error")
       setErrorMessage("Selesaikan verifikasi keamanan terlebih dahulu.")
       return
@@ -304,12 +309,12 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
         </div>
       </div>
 
-      <TurnstileField key={turnstileKey} onToken={setTurnstileToken} />
+      <TurnstileField key={turnstileKey} siteKey={turnstileSiteKey} onToken={setTurnstileToken} />
 
       <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
         <button
           type="submit"
-          disabled={submitting || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
+          disabled={submitting || (Boolean(turnstileSiteKey) && !turnstileToken)}
           className="inline-flex items-center justify-center rounded-sm bg-foreground px-5 py-3 text-sm font-medium text-background transition-colors hover:bg-foreground/85 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? "Mengirim..." : "Kirim permintaan booking"}

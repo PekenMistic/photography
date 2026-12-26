@@ -4,6 +4,7 @@ import JsonLd from "@/components/JsonLd"
 import { generateMetadata } from "@/lib/seo-config"
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema"
 import { getActiveFaqs, getWhatsAppNumber } from "@/lib/content"
+import { isTurnstileConfigured } from "@/lib/turnstile"
 
 export const dynamic = "force-dynamic"
 
@@ -24,7 +25,12 @@ export default async function ContactPage() {
       <JsonLd
         data={breadcrumbSchema([{ name: "Beranda", path: "/" }, { name: "Kontak", path: "/contact" }])}
       />
-      <ContactSection whatsapp={whatsapp} />
+      <ContactSection
+        whatsapp={whatsapp}
+        turnstileSiteKey={
+          isTurnstileConfigured() ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined
+        }
+      />
       <FaqSection faqs={faqs} />
     </>
   )

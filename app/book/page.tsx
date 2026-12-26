@@ -7,6 +7,7 @@ import { processSteps, site } from "@/lib/site"
 import { generateMetadata } from "@/lib/seo-config"
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema"
 import { getActiveFaqs, getActiveServices } from "@/lib/content"
+import { isTurnstileConfigured } from "@/lib/turnstile"
 
 export const dynamic = "force-dynamic"
 
@@ -34,7 +35,12 @@ export default async function BookPage() {
       <section className="border-b border-border py-14 lg:py-20">
         <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <BookingForm services={services} />
+            <BookingForm
+              services={services}
+              turnstileSiteKey={
+                isTurnstileConfigured() ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined
+              }
+            />
           </div>
 
           <aside className="lg:col-span-4 lg:col-start-9">
