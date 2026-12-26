@@ -3,6 +3,14 @@ import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { messages } from '@/lib/database/schema';
 import { desc, eq, and, ilike, SQL } from 'drizzle-orm';
+import { isValidEmail } from '@/lib/form-validation';
+
+const badRequest = (error: string) =>
+  NextResponse.json({ success: false, error }, { status: 400 });
+
+const asString = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
+const MESSAGE_PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 
 // GET - Fetch all messages
 export async function GET(request: NextRequest) {
@@ -67,24 +75,41 @@ export async function GET(request: NextRequest) {
 
 // POST - Create new message
 export async function POST(request: NextRequest) {
+  let body: Record<string, unknown>;
   try {
-    const body = await request.json();
-    const { name, email, phone, subject, message, priority } = body;
-
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { success: false, error: 'Missing required fields' },
-        { status: 400 }
-      );
+    const parsed = await request.json();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return badRequest('Format permintaan tidak valid.');
     }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return badRequest('Format permintaan tidak valid.');
+  }
 
+  const name = asString(body.name);
+  const email = asString(body.email);
+  const phone = asString(body.phone);
+  const subject = asString(body.subject);
+  const message = asString(body.message);
+  const rawPriority = asString(body.priority);
+
+  if (!name) return badRequest('Nama lengkap wajib diisi.');
+  if (name.length > 255) return badRequest('Nama lengkap maksimal 255 karakter.');
+  if (!email) return badRequest('Email wajib diisi.');
+  if (!isValidEmail(email)) return badRequest('Format email tidak valid.');
+  if (phone.length > 50) return badRequest('Nomor telepon maksimal 50 karakter.');
+  if (subject.length > 255) return badRequest('Jenis layanan maksimal 255 karakter.');
+  if (!message) return badRequest('Pesan wajib diisi.');
+  if (message.length > 10000) return badRequest('Pesan maksimal 10000 karakter.');
+
+  try {
     const newMessage = await db.insert(messages).values({
       name,
       email,
-      phone,
-      subject,
+      phone: phone || null,
+      subject: subject || null,
       message,
-      priority: priority || 'normal',
+      priority: MESSAGE_PRIORITIES.includes(rawPriority) ? rawPriority : 'normal',
       status: 'unread'
     }).returning();
 

@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AlertCircle, CheckCircle } from "lucide-react"
+import { getTodayLocalIsoDate, isValidEmail } from "@/lib/form-validation"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -39,6 +40,11 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
   const [errorMessage, setErrorMessage] = useState("")
+  const [minDate, setMinDate] = useState("")
+
+  useEffect(() => {
+    setMinDate(getTodayLocalIsoDate())
+  }, [])
 
   const activeServices = services.filter((service) => service.active)
   const options =
@@ -59,6 +65,25 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
       return
     }
 
+    if (!isValidEmail(form.email.trim())) {
+      setStatus("error")
+      setErrorMessage("Format email tidak valid.")
+      return
+    }
+
+    if (form.date < getTodayLocalIsoDate()) {
+      setStatus("error")
+      setErrorMessage("Tanggal acara tidak boleh sudah lewat.")
+      return
+    }
+
+    const guests = form.guests.trim()
+    if (guests && !/^\d{1,6}$/.test(guests)) {
+      setStatus("error")
+      setErrorMessage("Perkiraan tamu harus berupa angka bulat.")
+      return
+    }
+
     const matchedService = activeServices.find((service) => service.id === form.eventType)
 
     setSubmitting(true)
@@ -71,7 +96,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
         eventDate: form.date,
         eventTime: form.time || undefined,
         location: form.location.trim() || undefined,
-        duration: form.guests.trim() ? `± ${form.guests.trim()} tamu` : undefined,
+        duration: guests ? `± ${guests} tamu` : undefined,
         notes: form.notes.trim() || undefined,
         serviceId: matchedService?.id,
         status: "pending",
@@ -123,6 +148,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
               value={form.name}
               onChange={(event) => update("name", event.target.value)}
               autoComplete="name"
+              maxLength={255}
               required
               className={fieldClass}
             />
@@ -135,6 +161,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
               value={form.email}
               onChange={(event) => update("email", event.target.value)}
               autoComplete="email"
+              maxLength={255}
               required
               className={fieldClass}
             />
@@ -147,6 +174,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
               value={form.phone}
               onChange={(event) => update("phone", event.target.value)}
               autoComplete="tel"
+              maxLength={50}
               placeholder="08xx-xxxx-xxxx"
               className={fieldClass}
             />
@@ -186,6 +214,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
               type="date"
               value={form.date}
               onChange={(event) => update("date", event.target.value)}
+              min={minDate || undefined}
               required
               className={fieldClass}
             />
@@ -219,6 +248,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
             id="booking-location"
             value={form.location}
             onChange={(event) => update("location", event.target.value)}
+            maxLength={500}
             placeholder="Nama gedung, kecamatan, atau kota"
             className={fieldClass}
           />
@@ -230,6 +260,7 @@ export default function BookingForm({ services }: { services: ServiceData[] }) {
             value={form.notes}
             onChange={(event) => update("notes", event.target.value)}
             rows={5}
+            maxLength={5000}
             placeholder="Suasana yang diinginkan, momen penting, atau pertanyaan lain."
             className="min-h-[120px] resize-y rounded-sm border-input bg-card text-sm text-foreground placeholder:text-muted-foreground"
           />

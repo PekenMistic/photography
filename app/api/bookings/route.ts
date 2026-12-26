@@ -4,6 +4,7 @@ import { db } from '@/lib/database/config';
 import { bookings, services } from '@/lib/database/schema';
 import { desc, eq, and, gte, lte } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import { isPastIsoDate, isValidEmail, isValidIsoDate, isValidTime, isValidUuid } from '@/lib/form-validation';
 
 
 // GET - Fetch all bookings
@@ -89,43 +90,85 @@ export async function GET(request: NextRequest) {
   }
 }
 
+const badRequest = (error: string) =>
+  NextResponse.json({ success: false, error }, { status: 400 });
+
+const asString = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
 // POST - Create new booking
 export async function POST(request: NextRequest) {
+  let body: Record<string, unknown>;
   try {
-    const body = await request.json();
-    const {
-      clientName,
-      email,
-      phone,
-      eventType,
-      eventDate,
-      eventTime,
-      location,
-      duration,
-      price,
-      notes,
-      serviceId
-    } = body;
+    const parsed = await request.json();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return badRequest('Format permintaan tidak valid.');
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return badRequest('Format permintaan tidak valid.');
+  }
 
-    if (!clientName || !email || !eventType || !eventDate) {
-      return NextResponse.json(
-        { success: false, error: 'Missing required fields' },
-        { status: 400 }
-      );
+  const clientName = asString(body.clientName);
+  const email = asString(body.email);
+  const phone = asString(body.phone);
+  const eventType = asString(body.eventType);
+  const eventDate = asString(body.eventDate);
+  const eventTime = asString(body.eventTime);
+  const location = asString(body.location);
+  const duration = asString(body.duration);
+  const notes = asString(body.notes);
+  const serviceId = asString(body.serviceId);
+
+  if (!clientName) return badRequest('Nama lengkap wajib diisi.');
+  if (clientName.length > 255) return badRequest('Nama lengkap maksimal 255 karakter.');
+  if (!email) return badRequest('Email wajib diisi.');
+  if (!isValidEmail(email)) return badRequest('Format email tidak valid.');
+  if (phone.length > 50) return badRequest('Nomor WhatsApp maksimal 50 karakter.');
+  if (!eventType) return badRequest('Jenis sesi wajib diisi.');
+  if (eventType.length > 100) return badRequest('Jenis sesi maksimal 100 karakter.');
+  if (!eventDate) return badRequest('Tanggal acara wajib diisi.');
+  if (!isValidIsoDate(eventDate)) return badRequest('Tanggal acara tidak valid.');
+  if (isPastIsoDate(eventDate)) return badRequest('Tanggal acara tidak boleh sudah lewat.');
+  if (eventTime && !isValidTime(eventTime)) return badRequest('Waktu acara tidak valid.');
+  if (location.length > 500) return badRequest('Lokasi acara maksimal 500 karakter.');
+  if (duration.length > 100) return badRequest('Keterangan durasi maksimal 100 karakter.');
+  if (notes.length > 5000) return badRequest('Catatan maksimal 5000 karakter.');
+
+  if (serviceId) {
+    if (!isValidUuid(serviceId)) return badRequest('Layanan tidak valid.');
+  }
+
+  let price: string | null = null;
+  if (body.price !== undefined && body.price !== null && body.price !== '') {
+    const amount = Number(body.price);
+    if (!Number.isFinite(amount) || amount < 0 || amount > 99999999.99) {
+      return badRequest('Harga tidak valid.');
+    }
+    price = amount.toFixed(2);
+  }
+
+  try {
+    if (serviceId) {
+      const [service] = await db
+        .select({ id: services.id })
+        .from(services)
+        .where(eq(services.id, serviceId))
+        .limit(1);
+      if (!service) return badRequest('Layanan tidak ditemukan.');
     }
 
     const newBooking = await db.insert(bookings).values({
       clientName,
       email,
-      phone,
+      phone: phone || null,
       eventType,
       eventDate,
-      eventTime,
-      location,
-      duration,
-      price: price ? price.toString() : null,
-      notes,
-      serviceId,
+      eventTime: eventTime || null,
+      location: location || null,
+      duration: duration || null,
+      price,
+      notes: notes || null,
+      serviceId: serviceId || null,
       status: 'pending'
     }).returning();
 

@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useDatabase } from "@/lib/database-context"
+import { isValidEmail } from "@/lib/form-validation"
 import { formatDisplayPhone, serviceCategories, site, whatsappLink } from "@/lib/site"
 
 const emptyForm = { name: "", email: "", phone: "", subject: "", message: "" }
@@ -39,6 +40,12 @@ export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: 
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       setStatus("error")
       setErrorMessage("Nama, email, dan pesan wajib diisi.")
+      return
+    }
+
+    if (!isValidEmail(form.email.trim())) {
+      setStatus("error")
+      setErrorMessage("Format email tidak valid.")
       return
     }
 
@@ -147,6 +154,7 @@ export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: 
                     value={form.name}
                     onChange={(event) => update("name", event.target.value)}
                     autoComplete="name"
+                    maxLength={255}
                     required
                     className={fieldClass}
                   />
@@ -159,6 +167,7 @@ export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: 
                     value={form.email}
                     onChange={(event) => update("email", event.target.value)}
                     autoComplete="email"
+                    maxLength={255}
                     required
                     className={fieldClass}
                   />
@@ -171,6 +180,7 @@ export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: 
                     value={form.phone}
                     onChange={(event) => update("phone", event.target.value)}
                     autoComplete="tel"
+                    maxLength={50}
                     placeholder="08xx-xxxx-xxxx"
                     className={fieldClass}
                   />
@@ -201,6 +211,7 @@ export default function ContactPage({ whatsapp: whatsappSetting }: { whatsapp?: 
                   onChange={(event) => update("message", event.target.value)}
                   required
                   rows={6}
+                  maxLength={10000}
                   placeholder="Ceritakan kebutuhan fotografi Anda: tanggal, lokasi, dan hal lain yang perlu kami ketahui."
                   className="min-h-[140px] resize-y rounded-sm border-input bg-card text-sm text-foreground placeholder:text-muted-foreground"
                 />
