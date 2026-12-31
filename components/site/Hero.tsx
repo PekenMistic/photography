@@ -1,13 +1,15 @@
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight } from "lucide-react"
-import SmartImage from "@/components/SmartImage"
+import { ArrowRight } from "lucide-react"
+import HeroGallery from "@/components/site/HeroGallery"
+import BookingButton from "@/components/booking/BookingButton"
 import { serviceCategories } from "@/lib/site"
+import type { MarqueeImage } from "@/components/ui/3d-marquee"
 
-export default function Hero() {
+export default function Hero({ images }: { images: MarqueeImage[] }) {
   return (
-    <section className="border-b border-border">
-      <div className="container-page grid gap-12 py-12 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:py-20">
-        <div className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-6">
+    <section className="relative overflow-hidden border-b border-border">
+      <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
+        <div className="flex flex-col justify-center lg:col-span-6">
           <p className="eyebrow text-accent">Studio Fotografi · Madiun</p>
 
           <h1 className="mt-6 font-serif text-5xl leading-[0.95] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
@@ -20,18 +22,9 @@ export default function Hero() {
             pada cerita.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Link
-              href="/book"
-              className="inline-flex items-center gap-1.5 rounded-sm bg-foreground px-5 py-3 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
-            >
-              Booking sesi
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/portfolio"
-              className="group inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-4 hover:underline"
-            >
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <BookingButton label="Booking sesi" />
+            <Link href="/portfolio" className="btn-outline group">
               Lihat portofolio
               <ArrowRight
                 className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
@@ -52,25 +45,8 @@ export default function Hero() {
           </dl>
         </div>
 
-        <div className="order-1 lg:order-2 lg:col-span-6">
-          <figure>
-            <div className="relative aspect-[4/5] overflow-hidden border border-border bg-muted sm:aspect-[5/4] lg:aspect-[4/5]">
-              <SmartImage
-                src="/images/photo.jpg"
-                alt="Kamera film Zenit 11 dengan lensa Helios-44M di atas meja kayu"
-                fill
-                width={1200}
-                height={1500}
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                priority
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="mt-3 flex items-center justify-between gap-4 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-              <span>Fig. 01 — Zenit 11 · Helios-44M 58mm</span>
-              <span className="text-accent">Arsip studio</span>
-            </figcaption>
-          </figure>
+        <div className="lg:col-span-6">
+          <HeroGallery images={images} />
         </div>
       </div>
 

@@ -1,4 +1,9 @@
-import { Plus } from "lucide-react"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { defaultFaqs } from "@/lib/site"
 import type { FaqData } from "@/lib/content"
 
@@ -20,22 +25,14 @@ export default function FaqSection({ faqs }: { faqs: FaqData[] }) {
         </div>
 
         <div className="border-t border-border lg:col-span-7 lg:col-start-6">
-          {items.map((faq) => (
-            <details key={faq.id} className="group border-b border-border">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left [&::-webkit-details-marker]:hidden">
-                <span className="font-serif text-xl tracking-tight text-foreground sm:text-2xl">
-                  {faq.question}
-                </span>
-                <Plus
-                  className="h-4 w-4 flex-shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45"
-                  aria-hidden="true"
-                />
-              </summary>
-              <p className="max-w-2xl pb-6 pr-8 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
+          <Accordion type="single" collapsible defaultValue={items[0]?.id ? `faq-${items[0].id}` : undefined}>
+            {items.map((faq) => (
+              <AccordionItem key={faq.id} value={`faq-${faq.id}`}>
+                <AccordionTrigger>{faq.question}</AccordionTrigger>
+                <AccordionContent>{faq.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </div>
     </section>

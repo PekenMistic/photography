@@ -81,38 +81,52 @@ export default async function PricingPage() {
 
       <section className="border-b border-border py-16 lg:py-24">
         <div className="container-page">
-          <div className="grid gap-12 lg:grid-cols-3 lg:gap-10">
-            {pricingPlans.map((plan) => (
-              <article key={plan.name} className="flex flex-col border-t border-border pt-8">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="font-serif text-3xl tracking-tight text-foreground">{plan.name}</h2>
-                  {plan.badge && <span className="eyebrow text-accent">{plan.badge}</span>}
-                </div>
-
-                <p className="mt-6 font-serif text-4xl tracking-tight text-foreground">{plan.price}</p>
-                <p className="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                  {plan.priceNote}
-                </p>
-
-                <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{plan.description}</p>
-
-                <ul className="mt-6 flex-1 space-y-2.5">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-sm text-foreground">
-                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" aria-hidden="true" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href="/book"
-                  className="mt-8 inline-flex items-center justify-center rounded-sm bg-foreground px-4 py-3 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+          <div className="grid items-stretch gap-5 lg:grid-cols-3">
+            {pricingPlans.map((plan) => {
+              const highlighted = Boolean(plan.badge)
+              return (
+                <article
+                  key={plan.name}
+                  className={
+                    highlighted
+                      ? "relative flex flex-col rounded-3xl border border-accent/60 bg-card p-6 text-card-foreground shadow-xl shadow-band/20 sm:p-8"
+                      : "relative flex flex-col rounded-3xl border border-border bg-card p-6 text-card-foreground sm:p-8"
+                  }
                 >
-                  {plan.cta}
-                </Link>
-              </article>
-            ))}
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h2 className="font-serif text-3xl tracking-tight text-foreground">{plan.name}</h2>
+                    {plan.badge && (
+                      <span className="rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                        {plan.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-6 font-serif text-4xl tracking-tight text-foreground">{plan.price}</p>
+                  <p className="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                    {plan.priceNote}
+                  </p>
+
+                  <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{plan.description}</p>
+
+                  <ul className="mt-6 flex flex-1 flex-col gap-2.5">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5 text-sm text-foreground">
+                        <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" aria-hidden="true" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Link
+                    href="/book"
+                    className={highlighted ? "btn-accent mt-8" : "btn-outline mt-8"}
+                  >
+                    {plan.cta}
+                  </Link>
+                </article>
+              )
+            })}
           </div>
 
           <p className="mt-12 max-w-2xl border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Inter, Instrument_Serif } from "next/font/google"
+import { Inter, Fraunces } from "next/font/google"
 import Script from "next/script"
 import "./globals.css"
 import { ThemeProvider } from "@/components/ThemeProvider"
@@ -9,14 +9,14 @@ import ConditionalLayout from "@/components/ConditionalLayout"
 import JsonLd from "@/components/JsonLd"
 import { generateMetadata } from "@/lib/seo-config"
 import { studioSchema, websiteSchema } from "@/lib/schema"
-import { getWhatsAppNumber } from "@/lib/content"
+import { getActiveServices, getWhatsAppNumber } from "@/lib/content"
+import { isTurnstileConfigured } from "@/lib/turnstile"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
-const instrumentSerif = Instrument_Serif({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  variable: "--font-fraunces",
   display: "swap",
 })
 
@@ -26,16 +26,18 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F5F1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E0E0C" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F6F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D0C0B" },
   ],
+  colorScheme: "dark light",
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const whatsapp = await getWhatsAppNumber()
+  const [whatsapp, services] = await Promise.all([getWhatsAppNumber(), getActiveServices()])
+  const turnstileSiteKey = isTurnstileConfigured() ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined
 
   return (
-    <html lang="id" className="bg-background" suppressHydrationWarning>
+    <html lang="id" className="dark bg-background" suppressHydrationWarning>
       <head>
         <meta name="google-site-verification" content="uXt5flb09gzMYjciDairuMSOyIUzuD3a1xrPV8RZsEI" />
         <link rel="icon" href="/favicon.ico" />
@@ -45,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Madiun Photography" />
       </head>
-      <body className={`${inter.variable} ${instrumentSerif.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${fraunces.variable} font-sans antialiased`}>
         <JsonLd data={studioSchema} />
         <JsonLd data={websiteSchema} />
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-38YVB9VHYH" strategy="afterInteractive" />
@@ -81,11 +83,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         `}
         </Script>
 
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <ToastProvider>
             <DatabaseProvider>
               {/* ConditionalLayout handles hiding Navbar/Footer on /admin */}
-              <ConditionalLayout whatsapp={whatsapp}>{children}</ConditionalLayout>
+              <ConditionalLayout whatsapp={whatsapp} services={services} turnstileSiteKey={turnstileSiteKey}>
+                {children}
+              </ConditionalLayout>
             </DatabaseProvider>
           </ToastProvider>
         </ThemeProvider>

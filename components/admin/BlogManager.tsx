@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Edit, Trash2, Plus, Search, Eye, BookOpen, Heart } from "lucide-react"
-import Image from "next/image"
+import ImageUploadField from "@/components/admin/ImageUploadField"
+import SmartImage from "@/components/SmartImage"
 import { useDatabase, type BlogPost } from "@/lib/database-context"
 import { useLuxuryToast } from "@/components/ui/luxury-toast"
 
@@ -68,10 +69,7 @@ function BlogForm({ data, onChange, onSubmit, onCancel, loading, isEdit }: {
         <label className={labelCls}>Content *</label>
         <Textarea className="border-luxury-charcoal-200 dark:border-luxury-charcoal-700 dark:bg-luxury-charcoal-700/50 rounded-xl text-sm min-h-[120px]" placeholder="Full blog post content…" value={data.content} onChange={e => set("content", e.target.value)} />
       </div>
-      <div className="space-y-1.5">
-        <label className={labelCls}>Cover Image URL</label>
-        <Input className={inputCls} placeholder="https://… or /images/photo.jpg" value={data.image} onChange={e => set("image", e.target.value)} />
-      </div>
+      <ImageUploadField value={data.image} onChange={(url) => set("image", url)} label="Gambar sampul" />
       <div className="space-y-1.5">
         <label className={labelCls}>Tags (comma separated)</label>
         <Input className={inputCls} placeholder="wedding, photography, tips" value={data.tags} onChange={e => set("tags", e.target.value)} />
@@ -211,7 +209,7 @@ export default function BlogManager() {
             <div key={post.id} className={`${cardCls} overflow-hidden`}>
               {post.image && (
                 <div className="relative h-36 bg-luxury-charcoal-100 dark:bg-luxury-charcoal-700">
-                  <Image src={post.image} alt={post.title} fill className="object-cover" />
+                  <SmartImage src={post.image} alt={post.title} fill className="object-cover" />
                   <div className="absolute top-2 left-2 flex gap-1.5">
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded ${post.published ? "bg-emerald-500 text-white" : "bg-amber-500 text-white"}`}>{post.published ? "Published" : "Draft"}</span>
                     {post.featured && <span className="text-xs font-semibold px-2 py-0.5 bg-luxury-gold-500 text-white rounded">Featured</span>}

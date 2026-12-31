@@ -54,6 +54,8 @@ export interface ServiceData {
   priceFrom: string | null
   duration: string | null
   features: string[] | null
+  category: string | null
+  imageUrl: string | null
   popular: boolean
   active: boolean
 }
@@ -124,6 +126,8 @@ export const getActiveServices = cache(async (): Promise<ServiceData[]> =>
         priceFrom: services.priceFrom,
         duration: services.duration,
         features: services.features,
+        category: services.category,
+        imageUrl: services.imageUrl,
         popular: services.popular,
         active: services.active,
       })

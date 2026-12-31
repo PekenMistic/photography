@@ -3,41 +3,34 @@
 @tailwind utilities;
 
 @layer base {
+  /* Mode terang: kertas cetak dengan aksen amber tua yang kontras */
   :root {
-    /* Kertas, tinta, dan cahaya safelight — palet ruang cetak foto */
-    --background: 48 22% 96%;
-    --foreground: 48 19% 7%;
+    --background: 45 20% 97%;
+    --foreground: 40 15% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 48 19% 7%;
+    --card-foreground: 40 15% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 48 19% 7%;
-    --primary: 48 19% 7%;
-    --primary-foreground: 48 22% 96%;
-    --secondary: 48 14% 91%;
-    --secondary-foreground: 48 19% 10%;
-    --muted: 48 14% 92%;
-    --muted-foreground: 42 6% 41%;
-    --accent: 36 75% 31%;
-    --accent-foreground: 48 22% 96%;
+    --popover-foreground: 40 15% 8%;
+    --primary: 40 15% 8%;
+    --primary-foreground: 45 20% 97%;
+    --secondary: 45 12% 92%;
+    --secondary-foreground: 40 15% 10%;
+    --muted: 45 12% 93%;
+    --muted-foreground: 40 6% 38%;
+    --accent: 32 82% 36%;
+    --accent-foreground: 45 20% 97%;
     --destructive: 0 68% 44%;
     --destructive-foreground: 0 0% 98%;
-    --border: 44 16% 87%;
-    --input: 44 12% 80%;
-    --ring: 36 75% 31%;
-    --chart-1: 36 75% 45%;
-    --chart-2: 174 40% 40%;
-    --chart-3: 48 12% 30%;
-    --chart-4: 36 50% 60%;
-    --chart-5: 174 30% 60%;
-    --radius: 0.25rem;
+    --border: 42 12% 87%;
+    --input: 42 12% 78%;
+    --ring: 32 82% 36%;
+    --radius: 0.75rem;
 
-    /* Warna emas merek untuk aksen dan hover */
-    --gold: 36 74% 46%;
-    --gold-foreground: 48 19% 7%;
+    --gold: 36 85% 40%;
+    --gold-foreground: 40 15% 8%;
 
-    /* Bidang gelap yang tetap gelap di kedua mode (pita CTA) */
-    --band: 60 7% 5%;
-    --band-foreground: 48 22% 96%;
+    --band: 40 10% 6%;
+    --band-foreground: 45 20% 96%;
 
     /* Variabel lama yang masih dipakai panel admin */
     --luxury-gold: 30 70% 50%;
@@ -47,34 +40,33 @@
     --luxury-warm-gray: 30 8% 45%;
   }
 
+  /* Mode gelap (default): ruang gelap studio dengan aksen lampu safelight */
   .dark {
-    --background: 60 7% 5%;
-    --foreground: 48 22% 91%;
-    --card: 60 5% 8%;
-    --card-foreground: 48 22% 91%;
-    --popover: 60 5% 8%;
-    --popover-foreground: 48 22% 91%;
-    --primary: 48 22% 91%;
-    --primary-foreground: 60 7% 5%;
-    --secondary: 48 8% 13%;
-    --secondary-foreground: 48 22% 91%;
-    --muted: 48 8% 12%;
-    --muted-foreground: 45 8% 63%;
-    --accent: 37 65% 57%;
-    --accent-foreground: 60 7% 5%;
+    --background: 40 6% 5%;
+    --foreground: 45 15% 92%;
+    --card: 40 5% 8%;
+    --card-foreground: 45 15% 92%;
+    --popover: 40 5% 9%;
+    --popover-foreground: 45 15% 92%;
+    --primary: 45 15% 92%;
+    --primary-foreground: 40 6% 5%;
+    --secondary: 40 5% 13%;
+    --secondary-foreground: 45 15% 92%;
+    --muted: 40 5% 12%;
+    --muted-foreground: 42 5% 64%;
+    --accent: 35 88% 62%;
+    --accent-foreground: 40 6% 5%;
     --destructive: 0 62% 52%;
     --destructive-foreground: 0 0% 98%;
-    --border: 40 8% 17%;
-    --input: 40 8% 24%;
-    --ring: 37 65% 57%;
-    --chart-1: 37 65% 57%;
-    --chart-2: 174 40% 55%;
-    --chart-3: 45 8% 63%;
-    --chart-4: 36 50% 65%;
-    --chart-5: 174 30% 65%;
+    --border: 40 5% 18%;
+    --input: 40 5% 25%;
+    --ring: 35 88% 62%;
 
-    --gold: 37 65% 57%;
-    --gold-foreground: 60 7% 5%;
+    --gold: 35 88% 62%;
+    --gold-foreground: 40 6% 5%;
+
+    --band: 40 6% 3%;
+    --band-foreground: 45 15% 92%;
 
     --luxury-gold: 30 70% 55%;
     --luxury-charcoal: 30 20% 95%;
@@ -99,7 +91,7 @@
   }
 
   ::selection {
-    background-color: hsl(var(--gold) / 0.28);
+    background-color: hsl(var(--accent) / 0.3);
   }
 
   :focus-visible {
@@ -125,11 +117,24 @@
   }
 
   .eyebrow {
-    @apply font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground;
+    @apply font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground;
   }
 
   .font-display {
-    font-family: var(--font-instrument-serif), Georgia, serif;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-optical-sizing: auto;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-accent/60 hover:bg-secondary;
   }
 
   /* Kompatibilitas panel admin */
@@ -186,6 +191,21 @@
   }
   50% {
     transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

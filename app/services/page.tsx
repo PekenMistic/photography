@@ -40,7 +40,7 @@ export default async function ServicesPage() {
         title="Enam jenis sesi fotografi di Madiun, satu cara bekerja."
         lead="Pilih jenis sesi yang paling dekat dengan kebutuhan Anda. Setiap sesi bisa disesuaikan setelah kita berbicara."
       />
-      <ServicesList services={services} />
+      <ServicesList services={services} showHeader={false} />
       <Approach priorityImage />
       <FaqSection faqs={faqs} />
       <CtaBand />

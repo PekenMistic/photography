@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Upload, Trash2, Plus, Image as ImageIcon, Eye, Edit, Search, Star } from "lucide-react"
-import Image from "next/image"
+import ImageUploadField from "@/components/admin/ImageUploadField"
+import SmartImage from "@/components/SmartImage"
 import { useDatabase, type PortfolioItem } from "@/lib/database-context"
 import { useLuxuryToast } from "@/components/ui/luxury-toast"
 
@@ -57,15 +58,7 @@ function PortfolioForm({ data, onChange, onSubmit, onCancel, loading, isEdit }: 
           </div>
         </div>
       </div>
-      <div className="space-y-1.5">
-        <label className={labelCls}>Image URL *</label>
-        <Input className={inputCls} placeholder="https://... or /images/photo.jpg" value={data.imageUrl} onChange={e => set("imageUrl", e.target.value)} />
-      </div>
-      {data.imageUrl && (
-        <div className="relative w-full h-40 rounded-xl overflow-hidden border border-luxury-charcoal-100 dark:border-luxury-charcoal-700">
-          <Image src={data.imageUrl} alt="Preview" fill className="object-cover" onError={() => {}} />
-        </div>
-      )}
+      <ImageUploadField value={data.imageUrl} onChange={(url) => set("imageUrl", url)} label="Gambar *" />
       <div className="flex gap-3 pt-2 border-t border-luxury-charcoal-100 dark:border-luxury-charcoal-700">
         <button className={primaryBtn} onClick={onSubmit} disabled={loading || !data.title || !data.category || !data.imageUrl}>
           {loading && <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />}
@@ -180,7 +173,7 @@ export default function PortfolioManager() {
           {filtered.map(item => (
             <div key={item.id} className={`${cardCls} overflow-hidden group`}>
               <div className="relative h-48 bg-luxury-charcoal-100 dark:bg-luxury-charcoal-700">
-                <Image src={item.imageUrl || "/placeholder.svg"} alt={item.title} fill className="object-cover" />
+                <SmartImage src={item.imageUrl} alt={item.title} fill className="object-cover" />
                 {item.featured && (
                   <div className="absolute top-2 left-2 bg-luxury-gold-500 text-white text-xs font-semibold px-2 py-1 rounded-lg flex items-center gap-1">
                     <Star className="w-3 h-3 fill-white" />Featured
