@@ -62,6 +62,8 @@ cp .env.example .env.local
 DATABASE_URL="your-postgresql-connection-string"
 NEXTAUTH_SECRET="your-secret-key"
 NEXTAUTH_URL="http://localhost:3000"
+ADMIN_USER="your-admin-username"
+ADMIN_PASS="your-admin-password"
 ```
 
 5. **Run database migrations**
@@ -122,6 +124,8 @@ Visit `http://localhost:3000` to see the website.
 DATABASE_URL="your-production-database-url"
 NEXTAUTH_SECRET="your-production-secret"
 NEXTAUTH_URL="https://your-domain.vercel.app"
+ADMIN_USER="your-admin-username"
+ADMIN_PASS="your-admin-password"
 ```
 
 ## 📝 API Endpoints
