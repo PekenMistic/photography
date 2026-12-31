@@ -170,7 +170,7 @@ interface DatabaseContextType {
   
   // Reviews
   reviews: Review[]
-  addReview: (review: Omit<Review, 'id' | 'createdAt'>) => Promise<void>
+  addReview: (review: Omit<Review, 'id' | 'createdAt'> & AntiSpamFields) => Promise<void>
   updateReview: (id: string, updates: Partial<Review>) => Promise<void>
   deleteReview: (id: string) => Promise<void>
 
@@ -423,13 +423,13 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const addReview = async (review: Omit<Review, 'id' | 'createdAt'>) => {
+  const addReview = async (review: Omit<Review, 'id' | 'createdAt'> & AntiSpamFields) => {
     try {
       const response = await apiCall('/api/reviews', {
         method: 'POST',
         body: JSON.stringify(review),
       })
-      setReviews(prev => [response.data, ...prev])
+      if (response.data) setReviews(prev => [response.data, ...prev])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add review')
       throw err

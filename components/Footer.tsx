@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import BookingButton from "@/components/booking/BookingButton"
 import {
   formatDisplayPhone,
   navigation,
@@ -7,6 +8,8 @@ import {
   site,
   whatsappLink,
 } from "@/lib/site"
+
+const footerLinks = [...navigation, { href: "/reviews", label: "Ulasan" }]
 
 const Footer = ({ whatsapp: whatsappSetting }: { whatsapp?: string }) => {
   const currentYear = new Date().getFullYear()
@@ -16,24 +19,20 @@ const Footer = ({ whatsapp: whatsappSetting }: { whatsapp?: string }) => {
       <div className="container-page py-16 lg:py-20">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="font-serif text-3xl tracking-tight text-foreground">Madiun Photography</p>
+            <p className="font-serif text-3xl tracking-tight text-foreground">
+              Madiun Photography<span className="text-accent">.</span>
+            </p>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
               Studio fotografi di Madiun untuk pernikahan, pre-wedding, potret, keluarga, acara,
               dan kebutuhan korporat. Setiap sesi dimulai dari percakapan.
             </p>
-            <Link
-              href="/book"
-              className="mt-6 inline-flex items-center gap-1.5 rounded-sm bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
-            >
-              Booking sesi
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <BookingButton label="Booking sesi" className="mt-6 px-5 py-3" showIcon={false} />
           </div>
 
           <nav aria-label="Tautan halaman" className="md:col-span-2">
             <h2 className="eyebrow">Jelajahi</h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {navigation.map((route) => (
+            <ul className="mt-4 flex flex-col gap-2.5 text-sm">
+              {footerLinks.map((route) => (
                 <li key={route.href}>
                   <Link
                     href={route.href}
@@ -48,7 +47,7 @@ const Footer = ({ whatsapp: whatsappSetting }: { whatsapp?: string }) => {
 
           <nav aria-label="Jenis layanan" className="md:col-span-2">
             <h2 className="eyebrow">Layanan</h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-4 flex flex-col gap-2.5 text-sm">
               {serviceCategories.map((service) => (
                 <li key={service.name}>
                   <Link
@@ -64,15 +63,16 @@ const Footer = ({ whatsapp: whatsappSetting }: { whatsapp?: string }) => {
 
           <div className="md:col-span-3">
             <h2 className="eyebrow">Kontak</h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-4 flex flex-col gap-2.5 text-sm">
               <li>
                 <a
                   href={whatsappLink(whatsappSetting)}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   WhatsApp {formatDisplayPhone(whatsappSetting)}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </li>
               <li>

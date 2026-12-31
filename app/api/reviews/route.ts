@@ -3,6 +3,8 @@ import { adminUnauthorized, getAdminSession } from '@/lib/admin-auth';
 import { db } from '@/lib/database/config';
 import { reviews } from '@/lib/database/schema';
 import { desc, eq, and, gte, SQL } from 'drizzle-orm';
+import { checkPublicFormSpam } from '@/lib/spam-protection';
+import { verifyTurnstile } from '@/lib/turnstile';
 
 // GET - Fetch all reviews
 export async function GET(request: NextRequest) {
@@ -71,33 +73,45 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST - Create new review
+const clean = (value: unknown, max: number) =>
+  typeof value === 'string' ? value.trim().slice(0, max) : '';
+
+// POST - Create new review (public form lulus anti-spam; admin melewati pemeriksaan)
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const {
-      clientName,
-      email,
-      rating,
-      title,
-      content,
-      serviceType,
-      location,
-      imageUrl,
-      videoUrl,
-      bookingId
-    } = body;
+    const isAdmin = Boolean(await getAdminSession());
 
-    if (!clientName || !content || !rating) {
+    if (!isAdmin) {
+      const spamCheck = checkPublicFormSpam(request, body, 'review', 3);
+      if (spamCheck.outcome === 'silent-drop') {
+        // Pura-pura sukses agar bot tidak tahu kirimannya dibuang.
+        return NextResponse.json({ success: true, data: null }, { status: 201 });
+      }
+      if (spamCheck.outcome === 'blocked') return spamCheck.response;
+
+      const turnstileError = await verifyTurnstile(request, body);
+      if (turnstileError) return turnstileError;
+    }
+
+    const clientName = clean(body.clientName, 255);
+    const email = clean(body.email, 255) || undefined;
+    const title = clean(body.title, 200) || undefined;
+    const content = clean(body.content, 5000);
+    const serviceType = clean(body.serviceType, 100) || undefined;
+    const location = clean(body.location, 255) || undefined;
+    const rating = Number(body.rating);
+
+    if (!clientName || !content || !Number.isInteger(rating)) {
       return NextResponse.json(
-        { success: false, error: 'Missing required fields' },
+        { success: false, error: 'Nama, ulasan, dan penilaian wajib diisi.' },
         { status: 400 }
       );
     }
 
     if (rating < 1 || rating > 5) {
       return NextResponse.json(
-        { success: false, error: 'Rating must be between 1 and 5' },
+        { success: false, error: 'Penilaian harus antara 1 dan 5.' },
         { status: 400 }
       );
     }
@@ -110,9 +124,7 @@ export async function POST(request: NextRequest) {
       content,
       serviceType,
       location,
-      imageUrl,
-      videoUrl,
-      bookingId,
+      // Konten yang ditampilkan di situs harus lolos moderasi admin dulu.
       approved: false,
       featured: false
     }).returning();
@@ -124,7 +136,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating review:', error);
     return NextResponse.json(
-      { success: false, error: 'Failed to create review' },
+      { success: false, error: 'Gagal mengirim ulasan. Silakan coba lagi.' },
       { status: 500 }
     );
   }

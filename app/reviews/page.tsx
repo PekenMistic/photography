@@ -4,6 +4,7 @@ import JsonLd from "@/components/JsonLd"
 import { generateMetadata } from "@/lib/seo-config"
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema"
 import { getApprovedReviews } from "@/lib/content"
+import { isTurnstileConfigured } from "@/lib/turnstile"
 
 export const dynamic = "force-dynamic"
 
@@ -29,7 +30,12 @@ export default async function ReviewsPage() {
       <JsonLd
         data={breadcrumbSchema([{ name: "Beranda", path: "/" }, { name: "Ulasan", path: "/reviews" }])}
       />
-      <ReviewsContent reviews={reviews} />
+      <ReviewsContent
+        reviews={reviews}
+        turnstileSiteKey={
+          isTurnstileConfigured() ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined
+        }
+      />
     </>
   )
 }

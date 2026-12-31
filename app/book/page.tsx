@@ -6,7 +6,7 @@ import JsonLd from "@/components/JsonLd"
 import { processSteps, site } from "@/lib/site"
 import { generateMetadata } from "@/lib/seo-config"
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema"
-import { getActiveFaqs, getActiveServices } from "@/lib/content"
+import { getActiveFaqs, getActiveServices, getWhatsAppNumber } from "@/lib/content"
 import { isTurnstileConfigured } from "@/lib/turnstile"
 
 export const dynamic = "force-dynamic"
@@ -18,7 +18,11 @@ const description =
 export const metadata = generateMetadata({ title, description, path: "/book" })
 
 export default async function BookPage() {
-  const [services, faqs] = await Promise.all([getActiveServices(), getActiveFaqs()])
+  const [services, faqs, whatsapp] = await Promise.all([
+    getActiveServices(),
+    getActiveFaqs(),
+    getWhatsAppNumber(),
+  ])
 
   return (
     <div>
@@ -29,7 +33,7 @@ export default async function BookPage() {
       <PageHeader
         eyebrow="Booking"
         title="Ajukan jadwal sesi fotografi di Madiun."
-        lead="Isi detail di bawah ini. Kami akan membaca kebutuhan Anda lalu menghubungi lewat WhatsApp atau email untuk konfirmasi jadwal dan penawaran."
+        lead="Tiga langkah singkat. Kami akan membaca kebutuhan Anda lalu menghubungi lewat WhatsApp atau email untuk konfirmasi jadwal dan penawaran."
       />
 
       <section className="border-b border-border py-14 lg:py-20">
@@ -37,6 +41,7 @@ export default async function BookPage() {
           <div className="lg:col-span-7">
             <BookingForm
               services={services}
+              whatsapp={whatsapp}
               turnstileSiteKey={
                 isTurnstileConfigured() ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined
               }

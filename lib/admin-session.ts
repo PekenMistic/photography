@@ -16,8 +16,8 @@ type TokenPayload = {
 }
 
 export function getAdminCredentials(): { username: string; password: string } | null {
-  const username = (process.env.NEXT_PUBLIC_ADMIN_USER || "").trim()
-  const password = process.env.NEXT_PUBLIC_ADMIN_PASS || ""
+  const username = (process.env.ADMIN_USER || "").trim()
+  const password = process.env.ADMIN_PASS || ""
   if (!username || !password) return null
   return { username, password }
 }

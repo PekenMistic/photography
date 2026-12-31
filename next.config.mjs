@@ -56,6 +56,10 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'madiunphotography.com',
       },
+      {
+        protocol: 'https',
+        hostname: '**.public.blob.vercel-storage.com',
+      },
     ],
     formats: ['image/webp', 'image/avif'],
     dangerouslyAllowSVG: true,
